@@ -1,7 +1,9 @@
 /* mimicfox 🔥🦊 */
 /* sidebar.css */
 :root {
-  --sidebar-box-size: 3.5em;
+  --tabs-margin: 6px;
+  --tab-size: round(nearest, max(32px, calc(1.5 * 1em)), 4px);
+  --sidebar-box-size: calc(2 * var(--tabs-margin) + var(--tab-size));
   --sidebar-tab-audio-size: 12px;
   --tab-border-radius: 8px !important;
   --border-radius-large: 8px !important;

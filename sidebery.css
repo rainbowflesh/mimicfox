@@ -18,7 +18,7 @@
   --general-border-radius: 8px;
   --tabs-normal-bg: color-mix(in srgb, var(--tabs-activated-bg) 50%, transparent);
   --ntb-btn-height: var(--tab-size);
-  --pin-tab-separator-height: 2px;
+  --pin-tab-separator-height: 1px;
 }
 
 :root {
@@ -40,7 +40,7 @@
   padding-bottom: calc(var(--tabs-margin) - 0.5 * var(--pin-tab-separator-height));
 }
 
-/* remove tree indent */
+/* reduce tree indent */
 .Tab[data-lvl="1"],
 .Tab[data-lvl="2"],
 .Tab[data-lvl="3"],
@@ -142,15 +142,13 @@
       radial-gradient(circle closest-side, light-dark(#000, #fff) 100%, transparent 100%),
       linear-gradient(light-dark(#000, #fff), light-dark(#000, #fff));
     background-size: var(2px 2px, 2px 2px, calc(16px - 2px) 2px);
-    background-repeat: no-repeat;
+
     margin-inline: var(0.75rem);
     min-height: var(--pin-tab-separator-height);
     max-width: 1rem;
     margin-inline: auto;
     border-radius: 99px;
     border-width: 1px 0px;
-    border-top-color: threedhighlight;
-    border-bottom-color: threedshadow;
     cursor: ns-resize;
     border-style: solid;
     border-inline-color: threedhighlight threedshadow;
@@ -167,10 +165,6 @@
     margin: auto;
     width: var(--tab-size);
     padding-inline: 0;
-  }
-
-  .fav {
-    margin: auto !important;
   }
 
   .t-box {
