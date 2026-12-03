@@ -136,12 +136,12 @@
       radial-gradient(circle closest-side, light-dark(#000, #fff) 100%, transparent 100%),
       linear-gradient(light-dark(#000, #fff), light-dark(#000, #fff));
     background-size:
-      2px 2px,
-      2px 2px,
-      calc(16px - 2px) 2px;
+      1px 1px,
+      1px 1px,
+      calc(16px - 2px) 1px;
     margin-inline: auto;
-    min-height: var(--pin-tab-separator-height);
-    max-width: 1.5rem;
+    max-height: 1px;
+    max-width: 1rem;
     min-width: 6px;
     border-radius: 99px;
     border: none;

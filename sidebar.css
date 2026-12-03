@@ -20,6 +20,11 @@
   --tab-padding-block-end: 4px !important;
 }
 
+/* 162 shtpost */
+.tab-icon-overlay {
+  outline: none !important;
+}
+
 /* fix 158 native sidebar new tab button vertical margin */
 #tabbrowser-arrowscrollbox[orient="vertical"] > #tabbrowser-arrowscrollbox-periphery > #tabs-newtab-button {
   margin-block: calc(2 * var(--tab-margin-block));
