@@ -5,84 +5,63 @@
   initial-value: 32px;
 }
 
-#root.root {
-  --ctx-menu-icon-opt-height: 30px;
-  --popup-shadow: 0 0 0 1px rgba(255, 255, 255, 0.086), 0 1px 16px 0 rgba(0, 0, 0, 0.282);
-  --popup-bg: #282828;
-  --tabs-pinned-height: var(--tab-size);
-  --tabs-pinned-width: var(--tab-size);
-  --tabs-height: var(--tab-size);
-  --tabs-indent: 8px;
-  --tabs-inner-gap: 5px;
-  --frame-bg: transparent;
-  --general-border-radius: 8px;
-  --tabs-normal-bg: color-mix(in srgb, var(--tabs-activated-bg) 50%, transparent);
-  --ntb-btn-height: var(--tab-size);
-  --pin-tab-separator-height: 1px;
-}
-
 :root {
+  color-scheme: light dark;
   background: transparent !important;
   --tab-selected-shadow:
     0 0.125px 0.25px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4)),
     0 1px 2px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.8));
-  --tab-selected-shadow-size: 2px;
-  --tab-button-size: 12px;
-
-  --tab-size: round(nearest, max(32px, calc(1.5 * 1em)), 4px);
+  --tab-button-size: 16px;
+  --tab-size: round(nearest, max(32px, 1.5em), 4px);
+  --button-background-color-ghost-hover: light-dark(#f7f7f7, rgba(255, 255, 255, 0.1));
+  --lwt-button-background-color: #1c1c1c;
 }
 
+/* general constants */
+#root.root {
+  --ctx-menu-icon-opt-height: 30px;
+  --popup-shadow: 0 0 0 1px rgba(255, 255, 255, 0.086), 0 1px 16px 0 rgba(0, 0, 0, 0.282);
+  --popup-bg: #282828;
+
+  --tabs-pinned-height: var(--tab-size);
+  --tabs-pinned-width: var(--tab-size);
+  --tabs-height: var(--tab-size);
+
+  --tabs-indent: 8px;
+  --tabs-inner-gap: 5px;
+  --frame-bg: transparent;
+
+  --tabs-normal-bg: color-mix(in srgb, var(--tabs-activated-bg) 50%, transparent);
+  --ntb-btn-height: var(--tab-size);
+  --pin-tab-separator-height: 1px;
+
+  --general-margin: 6px;
+  --general-border-radius: 8px;
+  --general-border-radius-small: 4px;
+}
+
+/* remove sidebery top tab gap */
 .Notifications + .main-box .central-box {
   margin-top: 0px !important;
 }
 
-#root[data-pinned-tabs-position="top"] .PinnedTabsBar {
-  padding-bottom: calc(var(--tabs-margin) - 0.5 * var(--pin-tab-separator-height));
-}
-
-/* reduce tree indent */
-.Tab[data-lvl="1"],
-.Tab[data-lvl="2"],
-.Tab[data-lvl="3"],
-.Tab[data-lvl="4"],
-.Tab[data-lvl="5"],
-.Tab[data-lvl="6"],
-.Tab[data-lvl="7"],
-.Tab[data-lvl="8"] {
+/* reduce tab tree indents */
+.Tab[data-lvl]:not([data-lvl="0"]) {
   --tabs-indent: 4px;
 }
 
-/* auto zoom for small screen */
-@media (width < 48px) {
-  :root {
-    --tab-size: max(32px, calc(1.5 * 1em));
-  }
-  #root.root {
-    --general-margin: 6px;
-  }
-}
-
-@media (width >= 48px) {
-  :root {
-    --tab-size: max(32px, calc(1.5 * 2em));
-  }
-  #root.root {
-    --general-margin: 6px;
-  }
-}
-
-.menu-icon {
-  filter: brightness(0) invert(1);
-  margin-right: 4px;
-}
-
-/* fancy animation */
+/* animations */
 .Tab {
-  transition: all 300ms ease;
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease,
+    transform 300ms ease;
 }
-
 .new-tab-btns {
-  transition: all 300ms ease;
+  transition:
+    background-color 300ms ease,
+    opacity 300ms ease,
+    transform 300ms ease;
 }
 
 /* remove tabs background */
@@ -95,199 +74,156 @@
   box-shadow: var(--tab-selected-shadow);
 }
 
-/* add background to pinned tabs */
-.PinnedTabsBar .Tab[data-active="false"] .body {
-  background-color: var(--tabs-normal-bg) !important;
-}
-
-/* hide overflow tabs */
-.AnimatedTabList {
-  overflow: hidden;
-}
-
-/* change close button*/
+/* vertical center close button */
 .Tab .close {
-  top: auto !important;
   width: var(--tab-button-size);
   height: var(--tab-button-size);
-  border-radius: 4px;
+  border-radius: var(--general-border-radius-small);
   box-shadow: var(--tab-selected-shadow);
-  background-color: light-dark(#f7f7f7, #2b2b2b);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background-color: var(--lwt-button-background-color) !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  margin-block: auto !important;
 }
 
-.Tab .close:hover,
-.Tab[data-active="true"] .close:hover {
-  /* hover color */
-  background-color: color-mix(in srgb, currentColor 14%, solid) !important;
-}
-
+/* close botton color */
 .close-icon {
-  /* brighter icon */
   fill: light-dark(black, white) !important;
 }
+.Tab .close:hover,
+.Tab[data-active="true"] .close:hover {
+  background-color: var(--button-background-color-ghost-hover) !important;
+  backdrop-filter: blur(20px);
+}
 
-@media (max-width: 96px) {
+@media (width < 4em) {
+  /*  move close button to top left  */
+  .Tab .close {
+    top: -6px !important;
+    left: -4px !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin-block: 0 !important;
+    z-index: 233;
+  }
+
+  /* horizontal center tabs */
+  .Tab,
+  .tab-wrapper {
+    width: var(--tab-size);
+    padding-inline: 0;
+  }
+
+  .TabsPanel .new-tab-btns {
+    width: var(--tab-size) !important;
+    padding-inline: 0;
+    padding-left: 0px !important;
+  }
+
+  .Tab,
+  .tab-wrapper,
+  .TabsPanel .new-tab-btns {
+    margin-inline: auto;
+  }
+
   /* add vanilla like separator */
   .PinnedTabsBar[data-empty="false"] ~ .panel-box::before {
     content: "" !important;
     display: block !important;
-    border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent) !important;
-    border: none;
     background-color: transparent;
     background-image:
       radial-gradient(circle closest-side, light-dark(#000, #fff) 100%, transparent 100%),
       radial-gradient(circle closest-side, light-dark(#000, #fff) 100%, transparent 100%),
       linear-gradient(light-dark(#000, #fff), light-dark(#000, #fff));
-    background-size: var(2px 2px, 2px 2px, calc(16px - 2px) 2px);
-
-    margin-inline: var(0.75rem);
-    min-height: var(--pin-tab-separator-height);
-    max-width: 1rem;
+    background-size:
+      2px 2px,
+      2px 2px,
+      calc(16px - 2px) 2px;
     margin-inline: auto;
-    border-radius: 99px;
-    border-width: 1px 0px;
-    cursor: ns-resize;
-    border-style: solid;
-    border-inline-color: threedhighlight threedshadow;
+    min-height: var(--pin-tab-separator-height);
+    max-width: 1.5rem;
     min-width: 6px;
+    border-radius: 99px;
+    border: none;
+    border-block: 1px solid;
+    cursor: ns-resize;
   }
-
   .PinnedTabsBar[data-empty="false"] ~ .panel-box .TabsPanel.panel {
     padding-top: 8px;
   }
 
-  /* center tab */
-  .Tab,
-  .tab-wrapper {
-    margin: auto;
-    width: var(--tab-size);
-    padding-inline: 0;
-  }
-
   .t-box {
-    /* remove text box */
     display: none;
   }
-
-  /* move close button to upper left*/
-  .Tab .close {
-    top: -6px !important;
-    /*     right: -8px; uncomment this line to move close button to left*/
-    left: -4px !important;
-  }
-
-  /* audio button hover color */
+  /* audio button styles */
   .Tab .audio {
-    height: 16px !important;
-    width: 16px !important;
+    height: calc(0.5 * var(--tab-size)) !important;
+    width: calc(0.5 * var(--tab-size)) !important;
     border-radius: 99px;
   }
-
   .Tab .audio:hover {
     background: var(--tabs-activated-bg);
   }
-
-  .Tab[data-pin="true"] .audio {
-    box-shadow: 0 !important;
-    background: none !important;
+  .Tab[data-pin="false"] .audio:hover::before {
+    top: 0;
+    left: 0;
+    height: calc(0.5 * var(--tab-size)) !important;
+    width: calc(0.5 * var(--tab-size)) !important;
   }
 
-  .Tab[data-pin="true"] .audio:hover {
-    background: var(--tabs-activated-bg) !important;
-  }
-
-  /* move audio button to lower right */
+  /* audio button position */
   .Tab[data-pin="false"] .audio {
+    left: -6px;
     top: calc(1em + var(--tabs-inner-gap));
-    left: calc(1em + var(--tabs-inner-gap));
   }
 
-  .Tab[data-pin="true"] .audio {
-    top: 16px !important;
-    left: calc(8px + var(--tabs-inner-gap));
-  }
-
-  @media (min-width: 60px) {
-    .Tab[data-pin="false"] .audio {
-      top: calc(1.3em + var(--tabs-inner-gap));
-      left: calc(1.3em + var(--tabs-inner-gap));
-    }
-
+  @media (width < var(--tab-size)) {
+    /* reposition tab audio button position on pined */
     .Tab[data-pin="true"] .audio {
-      top: calc(1.3em + var(--tabs-inner-gap)) !important;
-      left: calc(1.3em + var(--tabs-inner-gap));
+      left: calc(8px + var(--tabs-inner-gap));
     }
   }
-
-  /* new tab button */
-  .TabsPanel .new-tab-btns {
-    margin: auto;
-    width: var(--tab-size) !important;
-    padding-inline: 0;
-    padding-left: 0px !important;
-  }
 }
 
-@media (min-width: 96px) {
-  /* make pinned tabs act like native grid */
-  .PinnedTabsBar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--tabs-margin);
-    padding: 0 var(--tabs-margin) var(--tabs-margin);
-  }
-
-  .PinnedTabsBar .tab-wrapper {
-    flex: 1 1 0;
-  }
-
-  .PinnedTabsBar .tab-wrapper .Tab {
-    min-width: var(--tab-size) !important;
-    width: auto !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+/* pined tab audio button position */
+.Tab[data-pin="true"] .audio {
+  left: none;
+  top: 16px !important;
+  box-shadow: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border-color: transparent;
 }
 
+/* pined tab audio button hover color */
+.Tab[data-pin="true"] .audio:hover {
+  background: var(--tabs-activated-bg) !important;
+}
+
+.TabsPanel .new-tab-btns {
+  color: white;
+}
+
+/* make pinned tabs act like native grid */
+.PinnedTabsBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tabs-margin);
+  padding: 0 var(--tabs-margin) var(--tabs-margin);
+}
+.PinnedTabsBar .tab-wrapper {
+  flex: 1 1 0;
+}
+.PinnedTabsBar .tab-wrapper .Tab {
+  min-width: var(--tab-size) !important;
+  width: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* misc */
 /* hide empty space under tab bar */
 .TabsPanel.panel .bottom-space {
   display: none;
-}
-
-.Tab .exp {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  top: 0px;
-  left: 0px;
-  opacity: 0;
-  z-index: -1;
-  cursor: pointer;
-  transform-origin: center;
-  transition:
-    opacity var(--d-fast),
-    transform var(--d-fast);
-}
-
-.Tab .exp-icon {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 16px;
-  height: 16px;
-  fill: var(--tabs-normal-fg);
-}
-
-#root[data-search="false"] .Tab[data-parent="true"][data-folded="true"] .fav .exp {
-  z-index: 1;
-  opacity: 1;
-  transform: rotate(-90deg);
-}
-
-.Tab[data-folded="true"] .fav .exp::before {
-  opacity: 0 !important;
 }

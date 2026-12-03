@@ -105,6 +105,7 @@ toolbarbutton.bookmark-item:not(.subviewbutton) {
     height: 16px !important;
     padding: 4px !important;
     border-radius: var(--toolbarbutton-border-radius) !important;
+    border-color: transparent;
 }
 
 /* Tab container indicator */
