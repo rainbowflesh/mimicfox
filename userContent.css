@@ -1,32 +1,111 @@
 /* made for sidebery */
 @import url("./acrylic-noise.css");
 
-.menu-icon {
-  filter: brightness(0) invert(1);
+:root {
+  --mica-background-image: var(--acrylic-noise) !important;
+  --mica-background-repeat: repeat !important;
+  --mica-backdrop-filter: blur(20px) brightness(90%) saturate(112%) !important;
+  --mica-background-size: 25% !important;
 }
 
-div.popup[style*="--fg"][style*="--bg"] {
-  background: transparent !important;
+#buttons-container，panel-list {
+  background-image: var(--mica-background-image) !important;
+  background-repeat: var(--mica-background-repeat) !important;
+  background-size: var(--mica-background-size) !important;
+  backdrop-filter: var(--mica-backdrop-filter) !important;
+}
 
-  .header {
-    background-image: var(--acrylic-noise) !important;
-    background-repeat: repeat !important;
-    backdrop-filter: blur(20px) brightness(90%) saturate(112%) !important;
-    background-size: 25% !important;
+@-moz-document regexp(".*\\.pdf.*") {
+  .popupMenu,
+  #viewsManager,
+  :is(.annotationLayer, .annotationEditorLayer) & .annotationCommentButton,
+  .annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor),
+  .textLayer & .editToolbar,
+  #editorUndoBar,
+  #secondaryToolbar,
+  #editorCommentsSidebar,
+  #editorSignatureParamsToolbar,
+  #editorHighlightParamsToolbar,
+  #editorFreeTextParamsToolbar,
+  #editorInkParamsToolbar,
+  #editorStampParamsToolbar,
+  dialog,
+  .commentPopup,
+  #toolbarViewerLeft {
+    background-image: var(--mica-background-image) !important;
+    background-repeat: var(--mica-background-repeat) !important;
+    background-size: var(--mica-background-size) !important;
+    backdrop-filter: var(--mica-backdrop-filter) !important;
   }
 }
-
+@-moz-document url-prefix("about:preferences") {
+  #migrationWizardDialog,
+  .dialogBox {
+    background-image: var(--mica-background-image) !important;
+    background-repeat: var(--mica-background-repeat) !important;
+    background-size: var(--mica-background-size) !important;
+    backdrop-filter: var(--mica-backdrop-filter) !important;
+  }
+}
+@-moz-document url-prefix("about:privatebrowsing") {
+  .search-handoff-button {
+    background-image: var(--mica-background-image) !important;
+    background-repeat: var(--mica-background-repeat) !important;
+    background-size: var(--mica-background-size) !important;
+    backdrop-filter: var(--mica-backdrop-filter) !important;
+  }
+}
+@-moz-ocument url-prefix("about:newtab"), url-prefix("about:home") {
+  .customize-menu,
+  .context-menu,
+  .contentSearchSuggestionTable,
+  .modalOverlayOuter,
+  .confirmation-dialog,
+  .tile,
+  .context-menu-button.icon,
+  .search-handoff-button,
+  .weather-widget,
+  .focus-timer,
+  .clocks-widget,
+  .crossword,
+  .lists,
+  :is(.ds-card-grid, .widgets-row-ad-cell) .sections-card-ui,
+  .urlbar-background {
+    background-image: var(--mica-background-image) !important;
+    background-repeat: var(--mica-background-repeat) !important;
+    background-size: var(--mica-background-size) !important;
+    backdrop-filter: var(--mica-backdrop-filter) !important;
+  }
+  .urlbar[in-page] {
+    .urlbarView {
+      background-image: var(--mica-background-image) !important;
+      background-repeat: var(--mica-background-repeat) !important;
+      background-size: var(--mica-background-size) !important;
+      backdrop-filter: var(--mica-backdrop-filter) !important;
+    }
+  }
+}
+#buttons-container {
+  background-image: var(--mica-background-image) !important;
+  background-repeat: var(--mica-background-repeat) !important;
+  background-size: var(--mica-background-size) !important;
+  backdrop-filter: var(--mica-backdrop-filter) !important;
+}
 div.popup[style*="--fg"][style*="--bg"] {
   background: transparent !important;
 
   .header {
+    background-image: var(--mica-background-image) !important;
+    background-repeat: var(--mica-background-repeat) !important;
+    background-size: var(--mica-background-size) !important;
+    backdrop-filter: var(--mica-backdrop-filter) !important;
     background-color: rgba(255, 255, 255, 0.7) !important;
   }
+}
 
-  /* @media not (-moz-bool-pref: "sidebar.position_start") {
-  }
-  @media (-moz-bool-pref: "sidebar.position_start") {
-  } */
+/* make menu icon black and white */
+.menu-icon {
+  filter: brightness(0) invert(1);
 }
 
 @media (prefers-color-scheme: dark) {

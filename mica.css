@@ -2,53 +2,59 @@
 /* extra mica must use with MicaForEveryone */
 @import url("./acrylic-noise.css");
 
+:root {
+  --acrylic-bg-big: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 25%;
+  --acrylic-bg-small: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 12.5%;
+  --acrylic-blur: blur(20px) brightness(115%) contrast(125%) saturate(140%);
+}
+
 /* ===== bg color override ===== */
 /* mica */
 @media -moz-pref("widget.windows.mica.toplevel-backdrop", 1) {
-  --arrowpanel-background-mica: transparent !important;
-  --panel-background-mica: transparent !important;
+  :root {
+    --arrowpanel-background-mica: transparent !important;
+    --panel-background-mica: transparent !important;
+  }
 }
 
 /* acrylic */
 @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
   :root {
-    --arrowpanel-border-color-mica: light-dark(#ffffff87, #63636330) !important;
-    --panel-border-color-mica: light-dark(#ffffff87, #63636330) !important;
-    --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.6)) !important;
-    --panel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.6)) !important;
+    --arrowpanel-border-color-mica: light-dark(#ffffff87, #63636330);
+    --panel-border-color-mica: light-dark(#ffffff87, #63636330);
+    --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.6));
+    --panel-background-mica: var(--arrowpanel-background-mica);
   }
 
   @media -moz-pref("uc.tweak.acrylic-color", 1) {
     :root {
-      --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6)) !important;
-      --panel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6)) !important;
+      --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
+      --panel-background-mica: var(--arrowpanel-background-mica);
     }
   }
 
   @media -moz-pref("uc.tweak.acrylic-color", 2) {
     :root {
-      --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.8), rgba(32, 32, 32, 0.6)) !important;
-      --panel-background-mica: light-dark(rgba(255, 255, 255, 0.8), rgba(32, 32, 32, 0.6)) !important;
+      --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.8), rgba(32, 32, 32, 0.6));
+      --panel-background-mica: var(--arrowpanel-background-mica);
     }
   }
 }
 
 /* mica alt */
 @media -moz-pref("widget.windows.mica.toplevel-backdrop", 3) {
-  --arrowpanel-background-mica: transparent !important;
-  --panel-background-mica: transparent !important;
+  :root {
+    --arrowpanel-background-mica: transparent;
+    --panel-background-mica: transparent;
+  }
 }
 
+/* make sidebar transparent */
 #navigator-toolbox,
 #sidebar-main,
 #sidebar-box {
   background-color: transparent !important;
   border: unset !important;
-}
-
-#sidebar-box {
-  /*   margin-left: 1px; */
-  /*   border-radius: 8px; */
 }
 
 #tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer,
@@ -59,10 +65,7 @@
 
 /* ===== DWM backdrop ===== */
 .browserContainer,
-.urlbarView,
 #browser:not(.browser-toolbox-background),
-#urlbar-results,
-#urlbar,
 #PersonalToolbar,
 browser#sidebar,
 menupopup,
@@ -88,79 +91,136 @@ browser#sidebar,
 
 /* ====== Acrylic noise and color ===== */
 @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
+  /* --- mini window --- */
+  :root[mini-window] {
+    #tabbrowser-tabbox {
+      backdrop-filter: blur(0);
+    }
+    .urlbarView {
+      background: var(--acrylic-bg-big) !important;
+    }
+  }
+
+  /* --- split view footer --- */
+  :root:not([inDOMFullscreen], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]) {
+    #tabbrowser-tabpanels {
+      background-color: transparent !important;
+      split-view-footer {
+        background: var(--acrylic-bg-big) !important;
+      }
+    }
+  }
+
+  /* --- 选中标签 --- */
+  #tabbrowser-tabs[orient="horizontal"] {
+    .tabbrowser-tab:not(tab-split-view-wrapper *)[selected] .tab-background {
+      background: var(--acrylic-bg-big) !important;
+    }
+  }
+
+  /* --- 标签音频图标 --- */
+  .tab-icon-overlay:is([soundplaying], [muted], [activemedia-blocked]) {
+    background: var(--acrylic-bg-big) !important;
+  }
+
+  /* --- 侧栏 --- */
+  :root:not(
+      [inDOMFullscreen],
+      [customizing],
+      [chromehidden~="toolbar"],
+      [popup-window],
+      [taskbartab],
+      [mini-window]
+    ):has(#tabbrowser-tabs:not([expanded])) {
+    #sidebar-container {
+      background: var(--acrylic-bg-big) !important;
+    }
+  }
+
+  /* --- urlbar 下拉 --- */
+  #urlbar {
+    :root:not([mini-window]) &[popover-open] {
+      .urlbarView-background {
+        background:
+          linear-gradient(var(--arrowpanel-border-color-mica), var(--arrowpanel-border-color-mica)),
+          var(--acrylic-bg-big) !important;
+        backdrop-filter: var(--acrylic-blur);
+        border: none !important;
+      }
+    }
+  }
+  .urlbar-background {
+    .urlbar:is([focused], [open]) > & {
+      background:
+        linear-gradient(var(--arrowpanel-border-color-mica), var(--arrowpanel-border-color-mica)), var(--acrylic-bg-big) !important;
+      backdrop-filter: var(--acrylic-blur);
+    }
+  }
+
+  /* --- 一批面板统一 acrylic 背景（已去掉 #main-window，见下） --- */
   .autocomplete-richlistbox,
+  .dialogBox,
+  .findbar-container,
   .menupopup-arrowscrollbox,
   .tab-group-editor-name,
   .tab-group-editor-panel > toolbarseparator:nth-child(3),
   .tab-group-editor-panel,
-  .tab-preview-content-main,
+  .tab-note-icon-overlay,
   .tab-preview-content-interactive,
-  #tab-preview-panel,
+  .tab-preview-content-main,
   #invalid-form-popup,
-  #main-window,
   #searchbar:focus-within,
   #searchmode-switcher-panel-list-urlbar,
+  #sidebar-tools-overflow,
+  #statuspanel-label,
   #tab-group-default-header,
   #tab-group-main,
   #tab-group-suggestions-container,
   #tab-group-suggestions-heading,
   #tab-group-suggestions-load-actions,
   #tab-group-suggestions-loading,
-  #sidebar-tools-overflow,
+  #tab-preview-panel,
   #tools-overflow-list,
   panel.tab-group-editor-panel,
   panel#editBookmarkPanel,
   panel#tab-preview-panel html description,
   panelmultiview,
   popupnotification,
+  screenshots-buttons,
   tooltip {
-    background-color: var(--arrowpanel-background-mica) !important;
-    background-image: var(--acrylic-noise) !important;
-    background-repeat: repeat !important;
-    background-size: 25% !important;
+    background: var(--acrylic-bg-big) !important;
   }
 
-  @media (prefers-color-scheme: light) {
-    .urlbar:is([focused], [open]) > .urlbar-background {
-      /*       background-color: rgba(240, 240, 240, 0.6) !important; */
-    }
-
-    .dialogFrame,
-    #statuspanel-label,
-    #urlbar[open] {
-      border-radius: 8px !important;
-      background-image:
-        linear-gradient(rgba(242, 242, 242, 0.6), rgba(235, 235, 235, 0.4)), var(--acrylic-noise) !important;
-      background-repeat: repeat !important;
-      background-size: 50% !important;
-      backdrop-filter: blur(20px) brightness(115%) contrast(125%) saturate(140%) !important;
-      background-color: transparent !important;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .urlbar:is([focused], [open]) > .urlbar-background {
-      /*             background-color: rgba(12, 12, 12, 0.55) !important; */
-    }
-
-    .dialogFrame,
-    #statuspanel-label,
-    #urlbar[open] {
-      background-image:
-        linear-gradient(rgba(18, 18, 18, 0.22), rgba(12, 12, 12, 0.26)), var(--acrylic-noise) !important;
-      background-repeat: repeat !important;
-      background-size: 50% !important;
-      backdrop-filter: blur(20px) brightness(98.6%) saturate(120%) contrast(100%) !important;
-      background-color: transparent !important;
-    }
-  }
-
-  /* more density acrylic noise for main window background */
+  /* --- 主窗口噪声更密（单独用 12.5%） --- */
   #main-window {
-    background-size: 12.5% !important;
+    background: var(--acrylic-bg-small) !important;
   }
 
-  /* fix urlbar backdrop leak */
+  /* --- 对话框 / statuspanel：light --- */
+  @media (prefers-color-scheme: light) {
+    .dialogFrame,
+    #statuspanel-label {
+      border-radius: 8px !important;
+      background:
+        linear-gradient(rgba(242, 242, 242, 0.6), rgba(235, 235, 235, 0.4)) 0 0 / 50% repeat,
+        var(--acrylic-noise) 0 0 / 50% repeat !important;
+      backdrop-filter: var(--acrylic-blur);
+    }
+  }
+
+  /* --- 对话框 / statuspanel：dark --- */
+  @media (prefers-color-scheme: dark) {
+    .dialogFrame,
+    #statuspanel-label {
+      border-radius: 8px !important;
+      background:
+        linear-gradient(rgba(18, 18, 18, 0.22), rgba(12, 12, 12, 0.26)) 0 0 / 50% repeat,
+        var(--acrylic-noise) 0 0 / 50% repeat !important;
+      backdrop-filter: var(--acrylic-blur);
+    }
+  }
+
+  /* --- 修正 urlbar 圆角 --- */
   .dialogFrame,
   #statuspanel-label,
   #urlbar[open] {
@@ -217,8 +277,8 @@ toolbarseparator {
   .dialogFrame,
   #urlbar-background,
   #statuspanel-label {
-    /*         background-color: rgba(255, 255, 255, 0.7) !important; */
-    background-color: var(--panel-background) !important;
+    background-color: rgba(255, 255, 255, 0.7) !important;
+    /* background-color: var(--panel-background) !important; */
   }
 }
 
@@ -229,16 +289,11 @@ toolbarseparator {
       drop-shadow(0 0.5px black) drop-shadow(0 -0.5px black);
   }
 
-  /* .autoscroller[scrolldir="NS"] {
-  }
-  .autoscroller[scrolldir="EW"] {
-  } */
-
   .dialogFrame,
   #urlbar-background,
   #statuspanel-label {
-    /*         background-color: rgba(14, 14, 14, 0.7) !important; */
-    background-color: var(--panel-background) !important;
+    /*     background-color: rgba(14, 14, 14, 0.7) !important; */
+    background-color: var(--panel-background-mica) !important;
   }
 }
 

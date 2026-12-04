@@ -121,7 +121,7 @@
       all 0.15s cubic-bezier(0.175, 0.685, 0.52, 1),
       filter 0.15s ease-out !important;
     opacity: 1;
-    filter: blur(3px) ;
+    filter: blur(3px);
   }
 }
 
@@ -139,7 +139,7 @@
       all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
       filter 0.15s ease-out !important;
     scale: 0.98 !important;
-      filter: none !important;
+    filter: none !important;
     opacity: 1;
   }
 
@@ -147,7 +147,7 @@
     > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     scale: 1 !important;
     opacity: 1 !important;
-      filter: none !important;
+    filter: none !important;
   }
 }
 
@@ -185,6 +185,7 @@
     z-index: 1;
   }
 }
+
 @media (-moz-pref("uc.tweak.animation.page-showing", 5)) {
   #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transform: scale(1.02);
@@ -272,7 +273,6 @@ slot:nth-child(1) {
 }
 
 .ctrlTab-preview-inner {
-  /* 	padding: 0 !important; */
   margin: 0 !important;
   transition: all 0.2s ease-in-out;
 
@@ -292,7 +292,6 @@ slot:nth-child(1) {
     image {
       border-radius: 50% !important;
       transition: all 0.5s ease-in-out !important;
-      /* 			scale: 1.25 !important; */
     }
   }
 
@@ -303,7 +302,6 @@ slot:nth-child(1) {
 
 .ctrlTab-preview:focus > .ctrlTab-preview-inner {
   outline: none !important;
-  /* border: none !important;   */
   background-color: var(--sidebar-background-color) !important;
   border-radius: 1.5em !important;
   scale: 1.03 !important;
@@ -317,18 +315,32 @@ slot:nth-child(1) {
 
 /* ===== url list view animation ===== */
 
-.urlbarView {
-  will-change: clip-path !important;
-  animation: urlSlide 0.111s cubic-bezier(0, 0, 0, 1) forwards !important;
+/*
+ * 关键修复：
+ * 之前动画挂在 .urlbarView 上，并用 will-change: clip-path。
+ * .urlbarView 是 .urlbarView-background 的祖先，祖先上的 clip-path
+ * 会把它变成新的 backdrop root，导致子元素的 backdrop-filter
+ * 只能看到 urlbar 内部内容，看不见网页，于是 blur 失效。
+ *
+ * 现在把裁剪入场动画搬到 .urlbarView-background 自身：
+ * 元素自身的 clip-path 不会改变它自己的 backdrop root。
+ */
+#urlbar[popover-open] .urlbarView-background {
+  will-change: clip-path;
+  animation: urlbarBackgroundReveal 0.111s cubic-bezier(0, 0, 0, 1) forwards !important;
 }
 
-@keyframes urlSlide {
+@keyframes urlbarBackgroundReveal {
   0% {
-    clip-path: inset(0 0 125% 0);
+    clip-path: inset(0 0 100% 0);
   }
 
   100% {
-    clip-path: inset(-20px -16px -20px -16px);
+    /* 与 gwfox 静态 clip-path 完全一致，动画结束后不会跳变 */
+    clip-path: inset(
+      var(--urlbar-joint-background-overlap) calc(-1 * var(--urlbar-joint-background-shadow-margin))
+        calc(-1 * var(--urlbar-joint-background-shadow-margin)) calc(-1 * var(--urlbar-joint-background-shadow-margin))
+    );
   }
 }
 
@@ -348,57 +360,63 @@ slot:nth-child(1) {
 }
 
 /* Staggered animation */
+/*
+ * 安全默认值：opacity: 1。
+ * 如果动画因为任何原因没跑（版本差异 / 减少动画 / 被覆盖），
+ * 结果列表仍然可见，不会出现“永久空白”的 bug。
+ * 使用 animation-fill-mode: both，让延迟期间应用 0% 状态。
+ */
 .urlbarView-row {
-  opacity: 0;
+  opacity: 1;
 }
 
 .urlbarView-row:nth-child(1) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 0ms !important;
 }
 
 .urlbarView-row:nth-child(2) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 40ms !important;
 }
 
 .urlbarView-row:nth-child(3) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 80ms !important;
 }
 
 .urlbarView-row:nth-child(4) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 120ms !important;
 }
 
 .urlbarView-row:nth-child(5) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 140ms !important;
 }
 
 .urlbarView-row:nth-child(6) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 160ms !important;
 }
 
 .urlbarView-row:nth-child(7) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 180ms !important;
 }
 
 .urlbarView-row:nth-child(8) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 200ms !important;
 }
 
 .urlbarView-row:nth-child(9) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 220ms !important;
 }
 
 .urlbarView-row:nth-child(10) {
-  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) forwards !important;
+  animation: resultOpacity 0.222s cubic-bezier(0, 0, 0, 1) both !important;
   animation-delay: 240ms !important;
 }
 
@@ -409,7 +427,7 @@ slot:nth-child(1) {
   }
 
   to {
-    opacity: 100%;
+    opacity: 1;
     translate: 0 0;
   }
 }
