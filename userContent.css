@@ -191,7 +191,7 @@ groupbox:not(#sineInstallationGroup:popover-open) {
   }
 }
 
-#mainContainer::before {
+/* #mainContainer::before {
   content: "" !important;
   position: absolute !important;
   background: var(--pdf-js-pseudobg-bg) !important;
@@ -205,7 +205,7 @@ groupbox:not(#sineInstallationGroup:popover-open) {
   padding-bottom: 5px !important;
   height: calc(var(--toolbar-height)) !important;
   z-index: -10000 !important;
-}
+} */
 
 .sidebarOpen::before {
   content: "";

@@ -27,6 +27,12 @@
   }
 }
 
+.urlbarView-row[label] {
+  &::before {
+    display: none !important;
+  }
+}
+
 /* fix 157 goofyahhhhhh download list margin issue */
 #downloadsSummary {
   background: transparent !important;

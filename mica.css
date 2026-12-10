@@ -6,6 +6,8 @@
   --acrylic-bg-big: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 25%;
   --acrylic-bg-small: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 12.5%;
   --acrylic-blur: blur(20px) brightness(115%) contrast(125%) saturate(140%);
+  -moz-dialog:transparent !important;
+  --dialog-background-color:transparent !important;
 }
 
 /* ===== bg color override ===== */
@@ -49,10 +51,17 @@
   }
 }
 
+#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox
+,#commonDialog 
+{
+  background: var(--acrylic-bg-big) !important;
+  backdrop-filter: var(--acrylic-blur);
+}
+
 /* make sidebar transparent */
 #navigator-toolbox,
 #sidebar-main,
-#sidebar-box {
+#sidebar-box,#commonDialogWindow {
   background-color: transparent !important;
   border: unset !important;
 }
@@ -134,6 +143,7 @@ browser#sidebar,
     ):has(#tabbrowser-tabs:not([expanded])) {
     #sidebar-container {
       background: var(--acrylic-bg-big) !important;
+      
     }
   }
 
@@ -160,7 +170,6 @@ browser#sidebar,
   /* --- 一批面板统一 acrylic 背景（已去掉 #main-window，见下） --- */
   .autocomplete-richlistbox,
   .dialogBox,
-  .findbar-container,
   .menupopup-arrowscrollbox,
   .tab-group-editor-name,
   .tab-group-editor-panel > toolbarseparator:nth-child(3),
@@ -198,7 +207,6 @@ browser#sidebar,
 
   /* --- 对话框 / statuspanel：light --- */
   @media (prefers-color-scheme: light) {
-    .dialogFrame,
     #statuspanel-label {
       border-radius: 8px !important;
       background:
@@ -210,18 +218,16 @@ browser#sidebar,
 
   /* --- 对话框 / statuspanel：dark --- */
   @media (prefers-color-scheme: dark) {
-    .dialogFrame,
     #statuspanel-label {
       border-radius: 8px !important;
       background:
         linear-gradient(rgba(18, 18, 18, 0.22), rgba(12, 12, 12, 0.26)) 0 0 / 50% repeat,
         var(--acrylic-noise) 0 0 / 50% repeat !important;
-      backdrop-filter: var(--acrylic-blur);
+      backdrop-filter: var(--acrylic-blur) !important;
     }
   }
 
   /* --- 修正 urlbar 圆角 --- */
-  .dialogFrame,
   #statuspanel-label,
   #urlbar[open] {
     border-radius: 8px !important;
@@ -273,13 +279,6 @@ toolbarseparator {
     filter: drop-shadow(0 0 0 white) drop-shadow(0.5px 0 white) drop-shadow(-0.5px 0 white) drop-shadow(0 0.5px white)
       drop-shadow(0 -0.5px white);
   }
-
-  .dialogFrame,
-  #urlbar-background,
-  #statuspanel-label {
-    background-color: rgba(255, 255, 255, 0.7) !important;
-    /* background-color: var(--panel-background) !important; */
-  }
 }
 
 /* Dark mode */
@@ -287,13 +286,6 @@ toolbarseparator {
   .autoscroller {
     filter: invert(1) drop-shadow(0 0 0 black) drop-shadow(0.5px 0 black) drop-shadow(-0.5px 0 black)
       drop-shadow(0 0.5px black) drop-shadow(0 -0.5px black);
-  }
-
-  .dialogFrame,
-  #urlbar-background,
-  #statuspanel-label {
-    /*     background-color: rgba(14, 14, 14, 0.7) !important; */
-    background-color: var(--panel-background-mica) !important;
   }
 }
 
@@ -409,7 +401,8 @@ toolbarseparator {
 }
 
 /* make commonDialog background transparent */
-@-moz-document url("chrome://global/content/commonDialog.xhtml")
+@-moz-document url("chrome://global/content/commonDialog.xhtml"),
+  @-moz-document url("chrome://browser/content/places/bookmarkProperties.xhtml")
 {
   @media (prefers-color-scheme: dark) and (not (forced-colors)) {
     /* For dialogs, use a different background colour. We don't do
@@ -419,20 +412,23 @@ toolbarseparator {
       --background-color-canvas: transparent !important;
     }
   }
-
+  
+  .dialogBox,
   window,
-  #commonDialogWindow {
+  #commonDialogWindow,
+  .dialogBox,
+  .dialogFrame,
+  #dialogBox,
+  #commonDialog,
+  .commonDialog  {
     background: transparent !important;
+    backdrop-filter: var(--acrylic-blur);
   }
 
   @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
     window[title="Incoming Connection"] #commonDialog[windowtype="prompt:confirmEx"] {
       background-color: var(--arrowpanel-background-mica) !important;
       background-image: var(--acrylic-noise) !important;
-    }
-
-    #commonDialog {
-      background-color: var(--in-content-page-background);
     }
   }
 

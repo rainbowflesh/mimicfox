@@ -47,3 +47,33 @@ mimic Microsoft Edge and several community userChromes.
 
 /* your personal custom css */
 @import url("./custom.css");
+
+/* 
+:host([type="split"]) {
+  & #chevron-button .button-background {
+    border-end-start-radius: 0;
+    border-inline-start-width: var(--button-border-width-split);
+  }
+}
+:host([type="split"]) {
+  & #main-button .button-background {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-inline-end-width: var(--button-border-width-split);
+  }
+}
+:host([type="split"]) {
+  & #chevron-button .button-background {
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 0;
+      transform: translateY(-50%);
+      background-color: var(--button-split-separator-background-color);
+      width: var(--border-width);
+      height: var(--button-split-separator-height);
+    }
+  }
+}
+ */
