@@ -3,82 +3,38 @@
 @import url("./acrylic-noise.css");
 
 :root {
+  --dialog-background-color: transparent !important;
+  -moz-dialog: transparent !important;
+
+  --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
+  --panel-background-mica: var(--arrowpanel-background-mica);
   --acrylic-bg-big: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 25%;
   --acrylic-bg-small: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 12.5%;
   --acrylic-blur: blur(20px) brightness(115%) contrast(125%) saturate(140%);
-  -moz-dialog:transparent !important;
-  --dialog-background-color:transparent !important;
+
+  --acrylic-tint: color-mix(in srgb, var(--arrowpanel-background-mica), white 7%);
+  --acrylic-background-color: linear-gradient(var(--acrylic-tint), var(--acrylic-tint)), var(--acrylic-bg-big);
 }
 
-/* ===== bg color override ===== */
-/* mica */
-@media -moz-pref("widget.windows.mica.toplevel-backdrop", 1) {
-  :root {
-    --arrowpanel-background-mica: transparent !important;
-    --panel-background-mica: transparent !important;
+/* --- mini window --- */
+:root[mini-window] {
+  .urlbarView {
+    background: var(--acrylic-bg-big) !important;
   }
-}
-
-/* acrylic */
-@media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
-  :root {
-    --arrowpanel-border-color-mica: light-dark(#ffffff87, #63636330);
-    --panel-border-color-mica: light-dark(#ffffff87, #63636330);
-    --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.6));
-    --panel-background-mica: var(--arrowpanel-background-mica);
-  }
-
-  @media -moz-pref("uc.tweak.acrylic-color", 1) {
-    :root {
-      --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
-      --panel-background-mica: var(--arrowpanel-background-mica);
-    }
-  }
-
-  @media -moz-pref("uc.tweak.acrylic-color", 2) {
-    :root {
-      --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.8), rgba(32, 32, 32, 0.6));
-      --panel-background-mica: var(--arrowpanel-background-mica);
-    }
-  }
-}
-
-/* mica alt */
-@media -moz-pref("widget.windows.mica.toplevel-backdrop", 3) {
-  :root {
-    --arrowpanel-background-mica: transparent;
-    --panel-background-mica: transparent;
-  }
-}
-
-#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox
-,#commonDialog 
-{
-  background: var(--acrylic-bg-big) !important;
-  backdrop-filter: var(--acrylic-blur);
-}
-
-/* make sidebar transparent */
-#navigator-toolbox,
-#sidebar-main,
-#sidebar-box,#commonDialogWindow {
-  background-color: transparent !important;
-  border: unset !important;
-}
-
-#tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer,
-.chrome-block {
-  border-width: 1px !important;
-  border-color: var(--arrowpanel-border-color-mica) !important;
 }
 
 /* ===== DWM backdrop ===== */
 .browserContainer,
+.menupopup-arrowscrollbox,
+.panel-arrowcontent,
+.panel-viewstack,
+#tab-preview-panel,
 #browser:not(.browser-toolbox-background),
 #PersonalToolbar,
 browser#sidebar,
 menupopup,
 menupopup[placespopup="true"],
+panelmultiview,
 panel:not(#autoscroller),
 tooltip,
 window#bookmarkproperties,
@@ -92,161 +48,48 @@ slot[part="content"] {
   --panel-border-color: transparent !important;
 }
 
-browser#sidebar,
-#sidebar-box {
-  box-shadow: none !important;
-  border-radius: 0 !important;
+/* ===== CSS fakes dwm backdrop ===== */
+/* transparent background first*/
+#navigator-toolbox,
+#sidebar-main,
+#sidebar-box,
+#SanitizeDialog,
+window#commonDialogWindow,
+#aboutDialog,
+#aboutDialogContainer,
+#createProfileWizard {
+  background-color: transparent !important;
+  border: unset !important;
+}
+##editBMPanel_folderTree,
+#editBMPanel_namePicker {
+  background-color: transparent !important;
 }
 
-/* ====== Acrylic noise and color ===== */
-@media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
-  /* --- mini window --- */
-  :root[mini-window] {
-    #tabbrowser-tabbox {
-      backdrop-filter: blur(0);
-    }
-    .urlbarView {
+#placesList,
+#detailsPane,
+#placesPopupset,
+#placesToolbox,
+#placesToolbar,
+#downloadsListBox,
+#placeContent,
+#placesContentTags,
+#placesContentTitle,
+#placesContentUrl,
+#places {
+  background-color: transparent !important;
+  border: 1px !important;
+}
+
+:root:not([inDOMFullscreen], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]) {
+  #tabbrowser-tabpanels {
+    background-color: transparent !important;
+    split-view-footer {
       background: var(--acrylic-bg-big) !important;
     }
   }
-
-  /* --- split view footer --- */
-  :root:not([inDOMFullscreen], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]) {
-    #tabbrowser-tabpanels {
-      background-color: transparent !important;
-      split-view-footer {
-        background: var(--acrylic-bg-big) !important;
-      }
-    }
-  }
-
-  /* --- 选中标签 --- */
-  #tabbrowser-tabs[orient="horizontal"] {
-    .tabbrowser-tab:not(tab-split-view-wrapper *)[selected] .tab-background {
-      background: var(--acrylic-bg-big) !important;
-    }
-  }
-
-  /* --- 标签音频图标 --- */
-  .tab-icon-overlay:is([soundplaying], [muted], [activemedia-blocked]) {
-    background: var(--acrylic-bg-big) !important;
-  }
-
-  /* --- 侧栏 --- */
-  :root:not(
-      [inDOMFullscreen],
-      [customizing],
-      [chromehidden~="toolbar"],
-      [popup-window],
-      [taskbartab],
-      [mini-window]
-    ):has(#tabbrowser-tabs:not([expanded])) {
-    #sidebar-container {
-      background: var(--acrylic-bg-big) !important;
-      
-    }
-  }
-
-  /* --- urlbar 下拉 --- */
-  #urlbar {
-    :root:not([mini-window]) &[popover-open] {
-      .urlbarView-background {
-        background:
-          linear-gradient(var(--arrowpanel-border-color-mica), var(--arrowpanel-border-color-mica)),
-          var(--acrylic-bg-big) !important;
-        backdrop-filter: var(--acrylic-blur);
-        border: none !important;
-      }
-    }
-  }
-  .urlbar-background {
-    .urlbar:is([focused], [open]) > & {
-      background:
-        linear-gradient(var(--arrowpanel-border-color-mica), var(--arrowpanel-border-color-mica)), var(--acrylic-bg-big) !important;
-      backdrop-filter: var(--acrylic-blur);
-    }
-  }
-
-  /* --- 一批面板统一 acrylic 背景（已去掉 #main-window，见下） --- */
-  .autocomplete-richlistbox,
-  .dialogBox,
-  .menupopup-arrowscrollbox,
-  .tab-group-editor-name,
-  .tab-group-editor-panel > toolbarseparator:nth-child(3),
-  .tab-group-editor-panel,
-  .tab-note-icon-overlay,
-  .tab-preview-content-interactive,
-  .tab-preview-content-main,
-  #invalid-form-popup,
-  #searchbar:focus-within,
-  #searchmode-switcher-panel-list-urlbar,
-  #sidebar-tools-overflow,
-  #statuspanel-label,
-  #tab-group-default-header,
-  #tab-group-main,
-  #tab-group-suggestions-container,
-  #tab-group-suggestions-heading,
-  #tab-group-suggestions-load-actions,
-  #tab-group-suggestions-loading,
-  #tab-preview-panel,
-  #tools-overflow-list,
-  panel.tab-group-editor-panel,
-  panel#editBookmarkPanel,
-  panel#tab-preview-panel html description,
-  panelmultiview,
-  popupnotification,
-  screenshots-buttons,
-  tooltip {
-    background: var(--acrylic-bg-big) !important;
-  }
-
-  /* --- 主窗口噪声更密（单独用 12.5%） --- */
-  #main-window {
-    background: var(--acrylic-bg-small) !important;
-  }
-
-  /* --- 对话框 / statuspanel：light --- */
-  @media (prefers-color-scheme: light) {
-    #statuspanel-label {
-      border-radius: 8px !important;
-      background:
-        linear-gradient(rgba(242, 242, 242, 0.6), rgba(235, 235, 235, 0.4)) 0 0 / 50% repeat,
-        var(--acrylic-noise) 0 0 / 50% repeat !important;
-      backdrop-filter: var(--acrylic-blur);
-    }
-  }
-
-  /* --- 对话框 / statuspanel：dark --- */
-  @media (prefers-color-scheme: dark) {
-    #statuspanel-label {
-      border-radius: 8px !important;
-      background:
-        linear-gradient(rgba(18, 18, 18, 0.22), rgba(12, 12, 12, 0.26)) 0 0 / 50% repeat,
-        var(--acrylic-noise) 0 0 / 50% repeat !important;
-      backdrop-filter: var(--acrylic-blur) !important;
-    }
-  }
-
-  /* --- 修正 urlbar 圆角 --- */
-  #statuspanel-label,
-  #urlbar[open] {
-    border-radius: 8px !important;
-  }
 }
 
-/* #statuspanel-label */
-#statuspanel-label {
-  border-color: transparent !important;
-}
-
-/* reduce border color */
-toolbarseparator,
-menuseparator,
-toolbarseparator {
-  border-color: var(--arrowpanel-border-color-mica) !important;
-}
-
-/* ===== Remove background ===== */
 /* remove toolbar bg color */
 .browser-toolbar {
   @media not -moz-pref("sidebar.verticalTabs") {
@@ -256,12 +99,140 @@ toolbarseparator {
   }
 }
 
-/* remove inactive window background colours. */
-:root:not([lwtheme]) #navigator-toolbox {
-  &:-moz-window-inactive {
-    background-color: transparent !important;
+:root[subdialog] {
+  background-color: transparent !important;
+}
+
+:root[subdialog] .dialogBox,
+:root[subdialog] .dialogFrame,
+:root[subdialog] #commonDialog,
+:root[subdialog] #commonDialogWindow {
+  background-color: transparent !important;
+}
+
+/* add acrylic tint and blur*/
+#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox,
+#createProfileWizard {
+  background: var(--acrylic-background-color) !important;
+  backdrop-filter: var(--acrylic-blur);
+}
+
+/* add acrylic tint only*/
+#clientBox,
+#bottomBox {
+  background-color: var(--arrowpanel-background-mica) !important;
+  background: var(--acrylic-noise) repeat 0 0 / 25% !important;
+}
+
+/* add acrylic noise only */
+#aboutDialog {
+  background: var(--acrylic-bg-big) !important;
+}
+
+#placesToolbar,
+#placesList,
+#contentView,
+#topBar,
+#mainDeck {
+  background: var(--acrylic-bg-big) !important;
+}
+
+/* urlbar view */
+#urlbar {
+  :root:not([mini-window]) &[popover-open] {
+    .urlbarView-background {
+      background: var(--acrylic-background-color) !important;
+      backdrop-filter: var(--acrylic-blur);
+    }
   }
 }
+.urlbar-background {
+  .urlbar:is([focused], [open]) > & {
+    background: var(--acrylic-background-color) !important;
+    backdrop-filter: var(--acrylic-blur);
+  }
+}
+
+#statuspanel-label {
+  border-radius: 8px !important;
+  background: var(--acrylic-background-color) !important;
+  backdrop-filter: var(--acrylic-blur);
+}
+
+/* ===== misc tweaks =====*/
+/* remove sidebar box shadow */
+browser#sidebar,
+#sidebar-box {
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* #statuspanel-label */
+#statuspanel-label {
+  border-color: transparent !important;
+}
+
+/* ====== Acrylic noise and color ===== */
+/* --- 选中标签 --- */
+#tabbrowser-tabs[orient="horizontal"] {
+  .tabbrowser-tab:not(tab-split-view-wrapper *)[selected] .tab-background {
+    background: var(--acrylic-bg-big) !important;
+  }
+}
+
+/* --- 标签音频图标 --- */
+.tab-icon-overlay:is([soundplaying], [muted], [activemedia-blocked]) {
+  background: var(--acrylic-bg-big) !important;
+}
+
+/* --- 侧栏 --- */
+:root:not([inDOMFullscreen], [customizing], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]):has(
+    #tabbrowser-tabs:not([expanded])
+  ) {
+  #sidebar-container {
+    background: var(--acrylic-bg-big) !important;
+  }
+}
+
+/* --- 一批面板统一 acrylic 背景（已去掉 #main-window，见下） --- */
+.autocomplete-richlistbox,
+.dialogBox,
+.menupopup-arrowscrollbox,
+.tab-group-editor-name,
+.tab-group-editor-panel > toolbarseparator:nth-child(3),
+.tab-group-editor-panel,
+.tab-note-icon-overlay,
+.tab-preview-content-interactive,
+.tab-preview-content-main,
+#invalid-form-popup,
+#searchbar:focus-within,
+#searchmode-switcher-panel-list-urlbar,
+#sidebar-tools-overflow,
+#statuspanel-label,
+#tab-group-default-header,
+#tab-group-main,
+#tab-group-suggestions-container,
+#tab-group-suggestions-heading,
+#tab-group-suggestions-load-actions,
+#tab-group-suggestions-loading,
+#tab-preview-panel,
+#tools-overflow-list,
+panel.tab-group-editor-panel,
+panel#editBookmarkPanel,
+panel#tab-preview-panel html description,
+panelmultiview,
+popupnotification,
+screenshots-buttons,
+tooltip {
+  background: var(--acrylic-bg-big) !important;
+}
+
+/* --- 主窗口噪声更密（单独用 12.5%） --- */
+#main-window {
+  background: var(--acrylic-bg-small) !important;
+}
+
+/* ===== Remove background ===== */
 
 /* ===== autoscroller (mid click scroller) ===== */
 /* change autoscroller more visible */
@@ -290,49 +261,29 @@ toolbarseparator {
 }
 
 /* ===== External windows ===== */
-/* make about dialog background transparent */
 @-moz-document url("chrome://browser/content/aboutDialog.xhtml")
 {
-  #aboutDialog,
-  #aboutDialogContainer {
-    background: transparent !important;
-  }
-
-  @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
-    #clientBox,
-    #bottomBox {
-      background-color: var(--arrowpanel-background-mica) !important;
-      background-image: var(--acrylic-noise) !important;
-    }
-  }
-
   #rightBox {
     -moz-context-properties: fill !important;
   }
-
   @media (prefers-color-scheme: light) {
     .text-link {
       color: color-mix(in srgb, AccentColor 80%, black) !important;
     }
-
     .text-link:hover {
       color: color-mix(in srgb, AccentColor 65%, black) !important;
     }
-
     .text-link:hover:active {
       color: color-mix(in srgb, AccentColor 50%, black) !important;
     }
   }
-
   @media (prefers-color-scheme: dark) {
     .text-link {
       color: color-mix(in srgb, AccentColor 80%, white) !important;
     }
-
     .text-link:hover {
       color: color-mix(in srgb, AccentColor 65%, white) !important;
     }
-
     .text-link:hover:active {
       color: color-mix(in srgb, AccentColor 50%, white) !important;
     }
@@ -348,11 +299,9 @@ toolbarseparator {
     width: unset !important;
     line-height: unset !important;
   }
-
   html.dialog-window {
     background-color: var(--in-content-page-background) !important;
   }
-
   .abuse-report-buttons {
     margin-bottom: 10px !important;
   }
@@ -368,7 +317,6 @@ toolbarseparator {
     padding-right: 8px !important;
     padding-bottom: 12px !important;
   }
-
   #alertBox {
     padding: 8px !important;
     background-clip: padding-box !important;
@@ -386,15 +334,12 @@ toolbarseparator {
     height: 40px !important;
     vertical-align: middle;
   }
-
   .wizard-header-label {
     margin: 5.75px 12px 0px 12px !important;
   }
-
   .wizard-buttons-separator {
     display: none !important;
   }
-
   .wizard-next-deck {
     margin-left: 10px !important;
   }
@@ -402,40 +347,8 @@ toolbarseparator {
 
 /* make commonDialog background transparent */
 @-moz-document url("chrome://global/content/commonDialog.xhtml"),
-  @-moz-document url("chrome://browser/content/places/bookmarkProperties.xhtml")
+  url("chrome://browser/content/places/bookmarkProperties.xhtml")
 {
-  @media (prefers-color-scheme: dark) and (not (forced-colors)) {
-    /* For dialogs, use a different background colour. We don't do
-   * this in forced colors mode, as we should be using system colours then.
-   */
-    :root[dialogroot] {
-      --background-color-canvas: transparent !important;
-    }
-  }
-  
-  .dialogBox,
-  window,
-  #commonDialogWindow,
-  .dialogBox,
-  .dialogFrame,
-  #dialogBox,
-  #commonDialog,
-  .commonDialog  {
-    background: transparent !important;
-    backdrop-filter: var(--acrylic-blur);
-  }
-
-  @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
-    window[title="Incoming Connection"] #commonDialog[windowtype="prompt:confirmEx"] {
-      background-color: var(--arrowpanel-background-mica) !important;
-      background-image: var(--acrylic-noise) !important;
-    }
-  }
-
-  #checkbox {
-    margin-left: 23px !important;
-  }
-
   #infoIcon {
     -moz-context-properties: fill !important;
     fill: var(--uwp-global-front) !important;
@@ -453,17 +366,8 @@ toolbarseparator {
     background: transparent;
     --selected-fill-color: AccentColor !important;
   }
-
   .spinner {
     scrollbar-width: thin !important;
-  }
-
-  @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
-    /*     {
-      background-color: var(--arrowpanel-background-mica) !important;
-      background-image: var(--acrylic-noise) !important;
-      background-repeat: repeat !important;
-    } */
   }
 }
 
@@ -473,63 +377,19 @@ toolbarseparator {
   #exceptiondialog {
     background-color: black !important;
   }
-
   .dialog-content-box {
     color: white !important;
   }
-
   caption {
     background-color: transparent !important;
     font-size: 16px !important;
     font-weight: bold !important;
   }
-
   vbox > image {
     display: none !important;
   }
-
   #locationGroupBox {
     margin-top: 5px !important;
-  }
-}
-
-/* make library & download window background transparent */
-@-moz-document url("chrome://browser/content/places/places.xhtml")
-{
-  #placesList,
-  #detailsPane,
-  #placesPopupset,
-  #placesToolbox,
-  #placesToolbar,
-  #downloadsListBox,
-  #placeContent,
-  #placesContentTags,
-  #placesContentTitle,
-  #placesContentUrl,
-  #places {
-    background-color: transparent !important;
-    border: 0.5px !important;
-  }
-
-  @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
-    #placesToolbar,
-    #placesList,
-    #contentView {
-      background-color: var(--arrowpanel-background-mica) !important;
-      background-image: var(--acrylic-noise) !important;
-    }
-  }
-
-  #infoBox {
-    border-top: 1px solid var(--arrowpanel-border-color-mica) !important;
-  }
-
-  #placesView > splitter {
-    border-inline-end: 1px solid var(--arrowpanel-border-color-mica) !important;
-  }
-
-  #infoBox {
-    border-top: 1px solid var(--arrowpanel-border-color-mica) !important;
   }
 }
 
@@ -539,87 +399,62 @@ toolbarseparator {
     background: transparent !important;
   }
 
-  /* Change Header Size */
-  @media -moz-pref("widget.windows.mica.toplevel-backdrop", 2) {
-    #topBar,
-    #mainDeck {
-      color: lightgray !important;
-      background-color: var(--arrowpanel-background-mica) !important;
-      background-image: var(--acrylic-noise) !important;
-      border: none !important;
-    }
-  }
-
   #permHostBox > label {
     margin-top: 7px !important;
   }
-
   #permList {
     border: none !important;
     -moz-appearance: none !important;
   }
-
   #feedListbox {
     border: none !important;
     -moz-appearance: none !important;
   }
-
   #feedListbox > richlistitem {
     padding-inline-start: 0px !important;
     padding-inline-end: 0px !important;
   }
-
   #feedListbox richlistitem:not([selected="true"]) {
     border-bottom: 0px !important;
   }
-
   .text-link {
     margin-inline-start: 0px !important;
     margin-inline-end: 0px !important;
   }
-
   .permission {
     border: none !important;
   }
-
   .permission:hover {
     background-color: #191919 !important;
     color: white !important;
   }
-
   .permission:hover:active {
     background-color: #333333 !important;
   }
-
   caption {
     background-color: transparent !important;
     font-size: 16px !important;
     font-weight: bold !important;
   }
-
   #imagecontainerbox {
     background-color: black !important;
     border: none !important;
   }
-
   #viewGroup > radio {
     padding-left: 13px !important;
     padding-right: 13px !important;
     padding-top: 9.5px !important;
     padding-bottom: 9.5px !important;
   }
-
   #viewGroup > radio[selected="true"] {
     background-color: transparent !important;
     border-bottom: 3px solid AccentColor;
     padding-bottom: 6.5px !important;
   }
-
   #viewGroup > radio > .radio-label-box {
     outline: none !important;
     color: var(--arrowpanel-color);
   }
-
   #viewGroup > radio:hover {
     background-color: rgb(60, 60, 60) !important;
     color: white !important;
