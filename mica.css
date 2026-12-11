@@ -6,24 +6,53 @@
   --dialog-background-color: transparent !important;
   -moz-dialog: transparent !important;
 
+  /* override base color */
   --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
   --panel-background-mica: var(--arrowpanel-background-mica);
-  --acrylic-bg-big: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 25%;
-  --acrylic-bg-small: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 12.5%;
-  --acrylic-blur: blur(20px) brightness(115%) contrast(125%) saturate(140%);
 
-  --acrylic-tint: color-mix(in srgb, var(--arrowpanel-background-mica), white 7%);
+  /* acrylic effect base parameters */
+  --acrylic-noise-size-big: 25%;
+  --acrylic-noise-size-small: 12.5%; /* main panels noise scale */
+  --acrylic-tint-amount: 7%; /* tint a bit gary */
+  --acrylic-radius: 8px;
+
+  /* variable definitions*/
+  --acrylic-bg-big: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / var(--acrylic-noise-size-big);
+  --acrylic-bg-small: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 /
+    var(--acrylic-noise-size-small);
+  --acrylic-blur: blur(20px) brightness(90%) contrast(180%) saturate(180%);
+
+  --acrylic-tint: color-mix(in srgb, var(--arrowpanel-background-mica), white var(--acrylic-tint-amount));
   --acrylic-background-color: linear-gradient(var(--acrylic-tint), var(--acrylic-tint)), var(--acrylic-bg-big);
 }
 
-/* --- mini window --- */
-:root[mini-window] {
-  .urlbarView {
-    background: var(--acrylic-bg-big) !important;
-  }
+/* ==== Change background to transparent for DWM Backdrop ==== */
+#navigator-toolbox,
+#sidebar-main,
+#sidebar-box,
+#SanitizeDialog,
+window#commonDialogWindow,
+#aboutDialog,
+#aboutDialogContainer,
+#createProfileWizard,
+#editBMPanel_folderTree,
+#editBMPanel_namePicker,
+#placesList,
+#detailsPane,
+#placesPopupset,
+#placesToolbox,
+#placesToolbar,
+#downloadsListBox,
+#placeContent,
+#placesContentTags,
+#placesContentTitle,
+#placesContentUrl,
+#places {
+  background-color: transparent !important;
+  border: none !important;
 }
 
-/* ===== DWM backdrop ===== */
+/* ==== DWM backdrop ==== */
 .browserContainer,
 .menupopup-arrowscrollbox,
 .panel-arrowcontent,
@@ -48,49 +77,6 @@ slot[part="content"] {
   --panel-border-color: transparent !important;
 }
 
-/* ===== CSS fakes dwm backdrop ===== */
-/* transparent background first*/
-#navigator-toolbox,
-#sidebar-main,
-#sidebar-box,
-#SanitizeDialog,
-window#commonDialogWindow,
-#aboutDialog,
-#aboutDialogContainer,
-#createProfileWizard {
-  background-color: transparent !important;
-  border: unset !important;
-}
-##editBMPanel_folderTree,
-#editBMPanel_namePicker {
-  background-color: transparent !important;
-}
-
-#placesList,
-#detailsPane,
-#placesPopupset,
-#placesToolbox,
-#placesToolbar,
-#downloadsListBox,
-#placeContent,
-#placesContentTags,
-#placesContentTitle,
-#placesContentUrl,
-#places {
-  background-color: transparent !important;
-  border: 1px !important;
-}
-
-:root:not([inDOMFullscreen], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]) {
-  #tabbrowser-tabpanels {
-    background-color: transparent !important;
-    split-view-footer {
-      background: var(--acrylic-bg-big) !important;
-    }
-  }
-}
-
-/* remove toolbar bg color */
 .browser-toolbar {
   @media not -moz-pref("sidebar.verticalTabs") {
     &:not(.browser-titlebar) {
@@ -98,11 +84,7 @@ window#commonDialogWindow,
     }
   }
 }
-
-:root[subdialog] {
-  background-color: transparent !important;
-}
-
+:root[subdialog],
 :root[subdialog] .dialogBox,
 :root[subdialog] .dialogFrame,
 :root[subdialog] #commonDialog,
@@ -110,91 +92,13 @@ window#commonDialogWindow,
   background-color: transparent !important;
 }
 
-/* add acrylic tint and blur*/
-#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox,
-#createProfileWizard {
-  background: var(--acrylic-background-color) !important;
-  backdrop-filter: var(--acrylic-blur);
-}
-
-/* add acrylic tint only*/
-#clientBox,
-#bottomBox {
-  background-color: var(--arrowpanel-background-mica) !important;
-  background: var(--acrylic-noise) repeat 0 0 / 25% !important;
-}
-
-/* add acrylic noise only */
-#aboutDialog {
-  background: var(--acrylic-bg-big) !important;
-}
-
+/* ==== acrylic surface, -bg-bi gnoise only */
+#aboutDialog,
 #placesToolbar,
 #placesList,
 #contentView,
 #topBar,
-#mainDeck {
-  background: var(--acrylic-bg-big) !important;
-}
-
-/* urlbar view */
-#urlbar {
-  :root:not([mini-window]) &[popover-open] {
-    .urlbarView-background {
-      background: var(--acrylic-background-color) !important;
-      backdrop-filter: var(--acrylic-blur);
-    }
-  }
-}
-.urlbar-background {
-  .urlbar:is([focused], [open]) > & {
-    background: var(--acrylic-background-color) !important;
-    backdrop-filter: var(--acrylic-blur);
-  }
-}
-
-#statuspanel-label {
-  border-radius: 8px !important;
-  background: var(--acrylic-background-color) !important;
-  backdrop-filter: var(--acrylic-blur);
-}
-
-/* ===== misc tweaks =====*/
-/* remove sidebar box shadow */
-browser#sidebar,
-#sidebar-box {
-  box-shadow: none !important;
-  border-radius: 0 !important;
-}
-
-/* #statuspanel-label */
-#statuspanel-label {
-  border-color: transparent !important;
-}
-
-/* ====== Acrylic noise and color ===== */
-/* --- 选中标签 --- */
-#tabbrowser-tabs[orient="horizontal"] {
-  .tabbrowser-tab:not(tab-split-view-wrapper *)[selected] .tab-background {
-    background: var(--acrylic-bg-big) !important;
-  }
-}
-
-/* --- 标签音频图标 --- */
-.tab-icon-overlay:is([soundplaying], [muted], [activemedia-blocked]) {
-  background: var(--acrylic-bg-big) !important;
-}
-
-/* --- 侧栏 --- */
-:root:not([inDOMFullscreen], [customizing], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]):has(
-    #tabbrowser-tabs:not([expanded])
-  ) {
-  #sidebar-container {
-    background: var(--acrylic-bg-big) !important;
-  }
-}
-
-/* --- 一批面板统一 acrylic 背景（已去掉 #main-window，见下） --- */
+#mainDeck,
 .autocomplete-richlistbox,
 .dialogBox,
 .menupopup-arrowscrollbox,
@@ -208,7 +112,6 @@ browser#sidebar,
 #searchbar:focus-within,
 #searchmode-switcher-panel-list-urlbar,
 #sidebar-tools-overflow,
-#statuspanel-label,
 #tab-group-default-header,
 #tab-group-main,
 #tab-group-suggestions-container,
@@ -227,15 +130,77 @@ tooltip {
   background: var(--acrylic-bg-big) !important;
 }
 
-/* --- 主窗口噪声更密（单独用 12.5%） --- */
+/* ==== acrylic tint + blur  ==== */
+#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox,
+#createProfileWizard,
+#statuspanel-label {
+  background: var(--acrylic-background-color) !important;
+  backdrop-filter: var(--acrylic-blur);
+}
+
+#statuspanel-label {
+  border-radius: var(--acrylic-radius) !important;
+  border-color: transparent !important;
+}
+
+/* scales in main window background */
 #main-window {
   background: var(--acrylic-bg-small) !important;
 }
 
-/* ===== Remove background ===== */
+/* urlbarView */
+:root[mini-window] .urlbarView {
+  background: var(--acrylic-bg-big) !important;
+}
 
-/* ===== autoscroller (mid click scroller) ===== */
-/* change autoscroller more visible */
+/* 非 fullscreen 的 tab 面板 + split view footer */
+:root:not([inDOMFullscreen], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]) {
+  #tabbrowser-tabpanels {
+    background-color: transparent !important;
+    split-view-footer {
+      background: var(--acrylic-bg-big) !important;
+    }
+  }
+}
+
+/* 折叠标签栏时的 sidebar-container */
+:root:not([inDOMFullscreen], [customizing], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]):has(
+    #tabbrowser-tabs:not([expanded])
+  ) {
+  #sidebar-container {
+    background: var(--acrylic-bg-big) !important;
+  }
+}
+
+/* 选中标签 / 标签音频图标 */
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not(tab-split-view-wrapper *)[selected] .tab-background,
+.tab-icon-overlay:is([soundplaying], [muted], [activemedia-blocked]) {
+  background: var(--acrylic-bg-big) !important;
+}
+
+/* urlbar 弹出层（非 mini window） */
+#urlbar {
+  :root:not([mini-window]) &[popover-open] {
+    .urlbarView-background {
+      background: var(--acrylic-background-color) !important;
+      backdrop-filter: var(--acrylic-blur);
+    }
+  }
+}
+
+/* urlbar */
+.urlbar:is([focused], [open]) > .urlbar-background {
+  background: var(--acrylic-background-color) !important;
+  backdrop-filter: var(--acrylic-blur);
+}
+
+/* ==== misc ==== */
+browser#sidebar,
+#sidebar-box {
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
 .autoscroller {
   --panel-border-color: rgba(0, 0, 0, 0) !important;
   --panel-shadow: 0 !important;
@@ -244,7 +209,6 @@ tooltip {
   pointer-events: none;
 }
 
-/* Light mode */
 @media (prefers-color-scheme: light) {
   .autoscroller {
     filter: drop-shadow(0 0 0 white) drop-shadow(0.5px 0 white) drop-shadow(-0.5px 0 white) drop-shadow(0 0.5px white)
@@ -252,7 +216,6 @@ tooltip {
   }
 }
 
-/* Dark mode */
 @media (prefers-color-scheme: dark) {
   .autoscroller {
     filter: invert(1) drop-shadow(0 0 0 black) drop-shadow(0.5px 0 black) drop-shadow(-0.5px 0 black)
@@ -260,7 +223,7 @@ tooltip {
   }
 }
 
-/* ===== External windows ===== */
+/* ===== External windows ==== */
 @-moz-document url("chrome://browser/content/aboutDialog.xhtml")
 {
   #rightBox {
@@ -290,7 +253,6 @@ tooltip {
   }
 }
 
-/* make abuse-report-frame dialog background transparent */
 @-moz-document url("chrome://mozapps/content/extensions/abuse-report-frame.html")
 {
   ul.abuse-report-reasons > li > label {
@@ -307,15 +269,11 @@ tooltip {
   }
 }
 
-/* make alert dialog background transparent */
 @-moz-document url("chrome://global/content/alerts/alert.xhtml")
 {
   #alertNotification {
     background: transparent !important;
-    padding-top: 8px !important;
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-    padding-bottom: 12px !important;
+    padding: 8px 8px 12px 8px !important;
   }
   #alertBox {
     padding: 8px !important;
@@ -325,7 +283,6 @@ tooltip {
   }
 }
 
-/* make createProfileWizard dialog background transparent */
 @-moz-document url("chrome://mozapps/content/profile/createProfileWizard.xhtml")
 {
   .wizard-header {
@@ -345,7 +302,6 @@ tooltip {
   }
 }
 
-/* make commonDialog background transparent */
 @-moz-document url("chrome://global/content/commonDialog.xhtml"),
   url("chrome://browser/content/places/bookmarkProperties.xhtml")
 {
@@ -353,13 +309,11 @@ tooltip {
     -moz-context-properties: fill !important;
     fill: var(--uwp-global-front) !important;
   }
-
   button[dlgtype="extra1"][label="Disable"] {
     display: none;
   }
 }
 
-/* make datepicker dialog use accent color */
 @-moz-document url("chrome://global/content/datepicker.xhtml")
 {
   body {
@@ -371,7 +325,6 @@ tooltip {
   }
 }
 
-/* make exceptionDialog background transparent */
 @-moz-document url("chrome://pippki/content/exceptionDialog.xhtml")
 {
   #exceptiondialog {
@@ -398,14 +351,10 @@ tooltip {
   #main-window {
     background: transparent !important;
   }
-
   #permHostBox > label {
     margin-top: 7px !important;
   }
-  #permList {
-    border: none !important;
-    -moz-appearance: none !important;
-  }
+  #permList,
   #feedListbox {
     border: none !important;
     -moz-appearance: none !important;
