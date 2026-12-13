@@ -1,29 +1,40 @@
 /* mimicfox */
-/* extra mica must use with MicaForEveryone */
+/* Extra Mica must be used with MicaForEveryone */
 @import url("./acrylic-noise.css");
 
 :root {
   --dialog-background-color: transparent !important;
   -moz-dialog: transparent !important;
-
-  /* override base color */
-  --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
+  
+  /* basic stylish tint color   */
+  --arrowpanel-background-mica: light-dark(rgba(255,255,255,0.7), rgba(14,14,14,0.6));
   --panel-background-mica: var(--arrowpanel-background-mica);
 
-  /* acrylic effect base parameters */
-  --acrylic-noise-size-big: 25%;
-  --acrylic-noise-size-small: 12.5%; /* main panels noise scale */
-  --acrylic-tint-amount: 7%; /* tint a bit gary */
-  --acrylic-radius: 8px;
+  /* brightness contrast saturate*/
+  --acrylic-b: 0.61;
+  --acrylic-c: 0.58;
+  --acrylic-s: 2.9;
 
-  /* variable definitions*/
-  --acrylic-bg-big: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / var(--acrylic-noise-size-big);
-  --acrylic-bg-small: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 /
-    var(--acrylic-noise-size-small);
-  --acrylic-blur: blur(20px) brightness(90%) contrast(180%) saturate(180%);
+  --acrylic-blur: blur(16px)
+                  brightness(var(--acrylic-b))
+                  contrast(var(--acrylic-c))
+                  saturate(var(--acrylic-s));
 
-  --acrylic-tint: color-mix(in srgb, var(--arrowpanel-background-mica), white var(--acrylic-tint-amount));
-  --acrylic-background-color: linear-gradient(var(--acrylic-tint), var(--acrylic-tint)), var(--acrylic-bg-big);
+  --acrylic-layer: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 0%;
+  --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica), rgba(14,14,14,0.6))
+                          var(--acrylic-noise) repeat 0 0 / 0%;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --acrylic-b: 1.5;   
+    --acrylic-c: 0.65;   
+    --acrylic-s: 1.5;    
+
+    --acrylic-tinted-layer:
+      color-mix(in srgb, var(--arrowpanel-background-mica) 57%, rgba(255,255,255,1))
+      var(--acrylic-noise) repeat 0 0 / 0%;
+  }
 }
 
 /* ==== Change background to transparent for Backdrop ==== */
@@ -85,7 +96,7 @@ slot[part="content"] {
   --panel-border-color: transparent !important;
 }
 
-/* ==== acrylic surface, -bg-bi gnoise only */
+/* ==== acrylic background ==== */
 #aboutDialog,
 #placesToolbar,
 #placesList,
@@ -119,79 +130,71 @@ panelmultiview,
 popupnotification,
 screenshots-buttons,
 tooltip {
-  background: var(--acrylic-bg-big) !important;
+  background: var(--acrylic-layer) !important;
 }
 
 /* urlbarView */
 :root[mini-window] .urlbarView {
-  background: var(--acrylic-bg-big) !important;
+  background: var(--acrylic-layer) !important;
 }
 
-/* 非 fullscreen 的 tab 面板 + split view footer */
+/* Non-fullscreen tab panels + split view footer */
 :root:not([inDOMFullscreen], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]) {
   #tabbrowser-tabpanels {
     background-color: transparent !important;
+
     split-view-footer {
-      background: var(--acrylic-bg-big) !important;
+      background: var(--acrylic-layer) !important;
     }
   }
 }
 
-/* 折叠标签栏时的 sidebar-container */
+/* Sidebar container when the tab bar is collapsed */
 :root:not([inDOMFullscreen], [customizing], [chromehidden~="toolbar"], [popup-window], [taskbartab], [mini-window]):has(
     #tabbrowser-tabs:not([expanded])
   ) {
   #sidebar-container {
-    background: var(--acrylic-bg-big) !important;
+    background: var(--acrylic-layer) !important;
   }
 }
 
-/* 选中标签 / 标签音频图标 */
+/* Selected tab / tab audio icon */
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not(tab-split-view-wrapper *)[selected] .tab-background,
 .tab-icon-overlay:is([soundplaying], [muted], [activemedia-blocked]) {
-  background: var(--acrylic-bg-big) !important;
+  background: var(--acrylic-layer) !important;
 }
 
-/* scales in main window background */
+/* Main window background noise scale */
 #main-window {
-  background: var(--acrylic-bg-small) !important;
+  background: var(--acrylic-layer) !important;
+  image-rendering: pixelated;
 }
 
-/* 1. 统一为三种 Dialog 的最内层元素应用亚克力背景 + 模糊 */
-:is(dialog#commonDialog, dialog#bookmarkpropertiesdialog),
-#createProfileWizard,
-#statuspanel-label {
-  background: var(--acrylic-background-color) !important;
+/* ==== CSS Acrylic mock surfaces ==== */
+/* Dialogs and other surfaces without DWM backdrop */
+#commonDialogWindow {
+  background-color: transparent !important;
+}
+
+:is(.dialogFrame) {
+  background: var(--acrylic-tinted-layer) !important;
   backdrop-filter: var(--acrylic-blur) !important;
 }
 
-/* 2. 强制外层容器透明，并禁用其模糊，避免双层背景与嵌套模糊 */
-:is(#commonDialogWindow, #bookmarkproperties, #window-modal-dialog, .dialogFrame) {
-  background: transparent !important;
-  backdrop-filter: none !important;
-}
-
-/* urlbar 弹出层（非 mini window） */
+/* URL bar popup, non-mini window */
 #urlbar {
   :root:not([mini-window]) &[popover-open] {
+    .urlbar-background,
     .urlbarView-background {
-      background: var(--acrylic-background-color) !important;
-      backdrop-filter: var(--acrylic-blur);
+      background: var(--acrylic-tinted-layer) !important;
+      backdrop-filter: var(--acrylic-blur) !important;
     }
   }
 }
 
-/* urlbar */
-.urlbar:is([focused], [open]) > .urlbar-background {
-  background: var(--acrylic-background-color) !important;
-/*   backdrop-filter: var(--acrylic-blur); */
-  
-/*   background-color: var(--acrylic-bg-big)!important; */
-}
-
 /* ==== misc ==== */
 #statuspanel-label {
-  border-radius: var(--acrylic-radius) !important;
+  border-radius: 8px !important;
   border-color: transparent !important;
 }
 
