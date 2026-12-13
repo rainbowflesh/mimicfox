@@ -32,8 +32,6 @@
 #sidebar-box,
 #bottomBox,
 #SanitizeDialog,
-window#commonDialogWindow,
-#aboutDialog,
 #aboutDialogContainer,
 #createProfileWizard,
 #editBMPanel_folderTree,
@@ -48,8 +46,8 @@ window#commonDialogWindow,
 #placesContentTags,
 #placesContentTitle,
 #placesContentUrl,
-#places,
-:root[subdialog] #commonDialog {
+.titleIcon,
+#places {
   background-color: transparent !important;
   border: none !important;
 }
@@ -60,12 +58,6 @@ window#commonDialogWindow,
       background-color: transparent !important;
     }
   }
-}
-
-:root[subdialog],
-:root[subdialog] .dialogBox,
-:root[subdialog] .dialogFrame {
-  background-color: transparent !important;
 }
 
 /* ==== DWM backdrop ==== */
@@ -101,7 +93,6 @@ slot[part="content"] {
 #topBar,
 #mainDeck,
 .autocomplete-richlistbox,
-.dialogBox,
 .menupopup-arrowscrollbox,
 .tab-group-editor-name,
 .tab-group-editor-panel > toolbarseparator:nth-child(3),
@@ -129,11 +120,6 @@ popupnotification,
 screenshots-buttons,
 tooltip {
   background: var(--acrylic-bg-big) !important;
-}
-
-.dialogOverlay[topmost="true"],
-#window-modal-dialog::backdrop {
-  background-color: var(--background-color-overlay);
 }
 
 /* urlbarView */
@@ -171,18 +157,18 @@ tooltip {
   background: var(--acrylic-bg-small) !important;
 }
 
-/* ==== acrylic tint + blur  ==== */
-#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox,
+/* 1. 统一为三种 Dialog 的最内层元素应用亚克力背景 + 模糊 */
+:is(dialog#commonDialog, dialog#bookmarkpropertiesdialog),
 #createProfileWizard,
 #statuspanel-label {
   background: var(--acrylic-background-color) !important;
-  backdrop-filter: var(--acrylic-blur);
+  backdrop-filter: var(--acrylic-blur) !important;
 }
 
-.dialogBox {
-  &:not(.spotlightBox) {
-    backdrop-filter: var(--acrylic-blur);
-  }
+/* 2. 强制外层容器透明，并禁用其模糊，避免双层背景与嵌套模糊 */
+:is(#commonDialogWindow, #bookmarkproperties, #window-modal-dialog, .dialogFrame) {
+  background: transparent !important;
+  backdrop-filter: none !important;
 }
 
 /* urlbar 弹出层（非 mini window） */
@@ -198,7 +184,9 @@ tooltip {
 /* urlbar */
 .urlbar:is([focused], [open]) > .urlbar-background {
   background: var(--acrylic-background-color) !important;
-  backdrop-filter: var(--acrylic-blur);
+/*   backdrop-filter: var(--acrylic-blur); */
+  
+/*   background-color: var(--acrylic-bg-big)!important; */
 }
 
 /* ==== misc ==== */

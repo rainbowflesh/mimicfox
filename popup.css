@@ -122,7 +122,7 @@ unified-extensions-item.unified-extensions-item {
 } */
 
 .panel-subview-body:where(:not([hidden])) {
-  padding: 4px 0 4px 0 !important;
+  /*! /*! padding: 4px 0 4px 0 !important; */ */
 }
 
 .tab-preview-content-interactive {
