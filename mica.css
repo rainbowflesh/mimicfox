@@ -5,9 +5,9 @@
 :root {
   --dialog-background-color: transparent !important;
   -moz-dialog: transparent !important;
-  
+
   /* basic stylish tint color   */
-  --arrowpanel-background-mica: light-dark(rgba(255,255,255,0.7), rgba(14,14,14,0.6));
+  --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
   --panel-background-mica: var(--arrowpanel-background-mica);
 
   /* brightness contrast saturate*/
@@ -15,25 +15,21 @@
   --acrylic-c: 0.58;
   --acrylic-s: 2.9;
 
-  --acrylic-blur: blur(16px)
-                  brightness(var(--acrylic-b))
-                  contrast(var(--acrylic-c))
-                  saturate(var(--acrylic-s));
+  --acrylic-blur: blur(16px) brightness(var(--acrylic-b)) contrast(var(--acrylic-c)) saturate(var(--acrylic-s));
 
-  --acrylic-layer: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 0%;
-  --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica), rgba(14,14,14,0.6))
-                          var(--acrylic-noise) repeat 0 0 / 0%;
+  --acrylic-layer: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 10%;
+  --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica), rgba(14, 14, 14, 0.6))
+    var(--acrylic-noise) repeat 0 0 / 0%;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --acrylic-b: 1.5;   
-    --acrylic-c: 0.65;   
-    --acrylic-s: 1.5;    
+    --acrylic-b: 1.5;
+    --acrylic-c: 0.65;
+    --acrylic-s: 1.5;
 
-    --acrylic-tinted-layer:
-      color-mix(in srgb, var(--arrowpanel-background-mica) 57%, rgba(255,255,255,1))
-      var(--acrylic-noise) repeat 0 0 / 0%;
+    --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica) 57%, rgba(255, 255, 255, 1))
+      var(--acrylic-noise) repeat 0 0 / 10%;
   }
 }
 
