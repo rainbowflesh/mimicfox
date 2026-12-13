@@ -26,10 +26,11 @@
   --acrylic-background-color: linear-gradient(var(--acrylic-tint), var(--acrylic-tint)), var(--acrylic-bg-big);
 }
 
-/* ==== Change background to transparent for DWM Backdrop ==== */
+/* ==== Change background to transparent for Backdrop ==== */
 #navigator-toolbox,
 #sidebar-main,
 #sidebar-box,
+#bottomBox,
 #SanitizeDialog,
 window#commonDialogWindow,
 #aboutDialog,
@@ -47,9 +48,24 @@ window#commonDialogWindow,
 #placesContentTags,
 #placesContentTitle,
 #placesContentUrl,
-#places {
+#places,
+:root[subdialog] #commonDialog {
   background-color: transparent !important;
   border: none !important;
+}
+
+.browser-toolbar {
+  @media not -moz-pref("sidebar.verticalTabs") {
+    &:not(.browser-titlebar) {
+      background-color: transparent !important;
+    }
+  }
+}
+
+:root[subdialog],
+:root[subdialog] .dialogBox,
+:root[subdialog] .dialogFrame {
+  background-color: transparent !important;
 }
 
 /* ==== DWM backdrop ==== */
@@ -75,21 +91,6 @@ slot[part="content"] {
   --panel-shadow-margin: 0px !important;
   --panel-box-shadow-margin: 0px !important;
   --panel-border-color: transparent !important;
-}
-
-.browser-toolbar {
-  @media not -moz-pref("sidebar.verticalTabs") {
-    &:not(.browser-titlebar) {
-      background-color: transparent !important;
-    }
-  }
-}
-:root[subdialog],
-:root[subdialog] .dialogBox,
-:root[subdialog] .dialogFrame,
-:root[subdialog] #commonDialog,
-:root[subdialog] #commonDialogWindow {
-  background-color: transparent !important;
 }
 
 /* ==== acrylic surface, -bg-bi gnoise only */
@@ -130,22 +131,9 @@ tooltip {
   background: var(--acrylic-bg-big) !important;
 }
 
-/* ==== acrylic tint + blur  ==== */
-#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox,
-#createProfileWizard,
-#statuspanel-label {
-  background: var(--acrylic-background-color) !important;
-  backdrop-filter: var(--acrylic-blur);
-}
-
-#statuspanel-label {
-  border-radius: var(--acrylic-radius) !important;
-  border-color: transparent !important;
-}
-
-/* scales in main window background */
-#main-window {
-  background: var(--acrylic-bg-small) !important;
+.dialogOverlay[topmost="true"],
+#window-modal-dialog::backdrop {
+  background-color: var(--background-color-overlay);
 }
 
 /* urlbarView */
@@ -178,6 +166,25 @@ tooltip {
   background: var(--acrylic-bg-big) !important;
 }
 
+/* scales in main window background */
+#main-window {
+  background: var(--acrylic-bg-small) !important;
+}
+
+/* ==== acrylic tint + blur  ==== */
+#window-modal-dialog > .dialogOverlay[topmost="true"] .dialogBox,
+#createProfileWizard,
+#statuspanel-label {
+  background: var(--acrylic-background-color) !important;
+  backdrop-filter: var(--acrylic-blur);
+}
+
+.dialogBox {
+  &:not(.spotlightBox) {
+    backdrop-filter: var(--acrylic-blur);
+  }
+}
+
 /* urlbar 弹出层（非 mini window） */
 #urlbar {
   :root:not([mini-window]) &[popover-open] {
@@ -195,6 +202,11 @@ tooltip {
 }
 
 /* ==== misc ==== */
+#statuspanel-label {
+  border-radius: var(--acrylic-radius) !important;
+  border-color: transparent !important;
+}
+
 browser#sidebar,
 #sidebar-box {
   box-shadow: none !important;
