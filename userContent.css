@@ -1,18 +1,38 @@
 /* made for sidebery */
-@import url("./acrylic-noise.css");
 
+@import url("./acrylic-noise.css");
 :root {
-  --mica-background-image: var(--acrylic-noise) !important;
-  --mica-background-repeat: repeat !important;
-  --mica-backdrop-filter: blur(20px) brightness(90%) saturate(112%) !important;
-  --mica-background-size: 25% !important;
+  color-scheme: light dark;
+  /* basic stylish tint color   */
+  --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
+  --panel-background-mica: var(--arrowpanel-background-mica);
+
+  /* brightness contrast saturate*/
+  --acrylic-b: 0.61;
+  --acrylic-c: 0.58;
+  --acrylic-s: 2.9;
+
+  --acrylic-blur: blur(16px) brightness(var(--acrylic-b)) contrast(var(--acrylic-c)) saturate(var(--acrylic-s));
+
+  --acrylic-layer: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 10%;
+  --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica), rgba(14, 14, 14, 0.6))
+    var(--acrylic-noise) repeat 0 0 / 10%;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --acrylic-b: 1.5;
+    --acrylic-c: 0.65;
+    --acrylic-s: 1.5;
+
+    --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica) 57%, rgba(255, 255, 255, 1))
+      var(--acrylic-noise) repeat 0 0 / 10%;
+  }
 }
 
 #buttons-container，panel-list {
-  background-image: var(--mica-background-image) !important;
-  background-repeat: var(--mica-background-repeat) !important;
-  background-size: var(--mica-background-size) !important;
-  backdrop-filter: var(--mica-backdrop-filter) !important;
+  background: var(--acrylic-layer) !important;
+  backdrop-filter: var(--acrylic-blur) !important;
 }
 
 @-moz-document regexp(".*\\.pdf.*") {
@@ -32,29 +52,26 @@
   dialog,
   .commentPopup,
   #toolbarViewerLeft {
-    background-image: var(--mica-background-image) !important;
-    background-repeat: var(--mica-background-repeat) !important;
-    background-size: var(--mica-background-size) !important;
-    backdrop-filter: var(--mica-backdrop-filter) !important;
+    background: var(--acrylic-layer) !important;
+    backdrop-filter: var(--acrylic-blur) !important;
   }
 }
+
 @-moz-document url-prefix("about:preferences") {
   #migrationWizardDialog,
   .dialogBox {
-    background-image: var(--mica-background-image) !important;
-    background-repeat: var(--mica-background-repeat) !important;
-    background-size: var(--mica-background-size) !important;
-    backdrop-filter: var(--mica-backdrop-filter) !important;
+    background: var(--acrylic-layer) !important;
+    backdrop-filter: var(--acrylic-blur) !important;
   }
 }
+
 @-moz-document url-prefix("about:privatebrowsing") {
   .search-handoff-button {
-    background-image: var(--mica-background-image) !important;
-    background-repeat: var(--mica-background-repeat) !important;
-    background-size: var(--mica-background-size) !important;
-    backdrop-filter: var(--mica-backdrop-filter) !important;
+    background: var(--acrylic-layer) !important;
+    backdrop-filter: var(--acrylic-blur) !important;
   }
 }
+
 @-moz-ocument url-prefix("about:newtab"), url-prefix("about:home") {
   .customize-menu,
   .context-menu,
@@ -69,38 +86,15 @@
   .clocks-widget,
   .crossword,
   .lists,
-  :is(.ds-card-grid, .widgets-row-ad-cell) .sections-card-ui,
-  .urlbar-background {
-    background-image: var(--mica-background-image) !important;
-    background-repeat: var(--mica-background-repeat) !important;
-    background-size: var(--mica-background-size) !important;
-    backdrop-filter: var(--mica-backdrop-filter) !important;
-  }
-  .urlbar[in-page] {
-    .urlbarView {
-      background-image: var(--mica-background-image) !important;
-      background-repeat: var(--mica-background-repeat) !important;
-      background-size: var(--mica-background-size) !important;
-      backdrop-filter: var(--mica-backdrop-filter) !important;
-    }
+  :is(.ds-card-grid, .widgets-row-ad-cell) .sections-card-u {
+    background: var(--acrylic-layer) !important;
+    backdrop-filter: var(--acrylic-blur) !important;
   }
 }
-#buttons-container {
-  background-image: var(--mica-background-image) !important;
-  background-repeat: var(--mica-background-repeat) !important;
-  background-size: var(--mica-background-size) !important;
-  backdrop-filter: var(--mica-backdrop-filter) !important;
-}
-div.popup[style*="--fg"][style*="--bg"] {
-  background: transparent !important;
 
-  .header {
-    background-image: var(--mica-background-image) !important;
-    background-repeat: var(--mica-background-repeat) !important;
-    background-size: var(--mica-background-size) !important;
-    backdrop-filter: var(--mica-backdrop-filter) !important;
-    background-color: rgba(255, 255, 255, 0.7) !important;
-  }
+#buttons-container {
+  background: var(--acrylic-layer) !important;
+  backdrop-filter: var(--acrylic-blur) !important;
 }
 
 /* make menu icon black and white */
@@ -108,13 +102,12 @@ div.popup[style*="--fg"][style*="--bg"] {
   filter: brightness(0) invert(1);
 }
 
-@media (prefers-color-scheme: dark) {
-  div.popup[style*="--fg"][style*="--bg"] {
-    background: transparent !important;
-
-    .header {
-      background-color: rgba(14, 14, 14, 0.7) !important;
-    }
+/* sidebery tab preview #sdbr_preview_root */
+div.popup[style*="--fg"][style*="--bg"] {
+  background: transparent !important;
+  .header {
+    background: var(--acrylic-layer) !important;
+    backdrop-filter: var(--acrylic-blur) !important;
   }
 }
 
@@ -190,22 +183,6 @@ groupbox:not(#sineInstallationGroup:popover-open) {
     --pdf-js-pseudobg-bg: #2e2e2e;
   }
 }
-
-/* #mainContainer::before {
-  content: "" !important;
-  position: absolute !important;
-  background: var(--pdf-js-pseudobg-bg) !important;
-  top: 5px !important;
-  left: 50% !important;
-  transform: translate(-50%, 0);
-  width: calc(100% - 10px) !important;
-  max-width: min(var(--natsumi-pdfjs-topbar-max-width), calc(100% - 10px)) !important;
-  border-radius: 10px;
-  padding-top: 5px !important;
-  padding-bottom: 5px !important;
-  height: calc(var(--toolbar-height)) !important;
-  z-index: -10000 !important;
-} */
 
 .sidebarOpen::before {
   content: "";

@@ -19,16 +19,17 @@
 
   --acrylic-layer: var(--arrowpanel-background-mica) var(--acrylic-noise) repeat 0 0 / 10%;
   --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica), rgba(14, 14, 14, 0.6))
-    var(--acrylic-noise) repeat 0 0 / 0%;
+    var(--acrylic-noise) repeat 0 0 / 10%;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --acrylic-b: 1.5;
+    --acrylic-b: 0.987;
     --acrylic-c: 0.65;
     --acrylic-s: 1.5;
 
-    --acrylic-tinted-layer: color-mix(in srgb, var(--arrowpanel-background-mica) 57%, rgba(255, 255, 255, 1))
+    --acrylic-tinted-layer:
+      color-mix(in srgb, var(--arrowpanel-background-mica) 57%, white)
       var(--acrylic-noise) repeat 0 0 / 10%;
   }
 }
@@ -304,6 +305,15 @@ browser#sidebar,
 @-moz-document url("chrome://global/content/commonDialog.xhtml"),
   url("chrome://browser/content/places/bookmarkProperties.xhtml")
 {
+  :root {
+    /* basic stylish tint color   */
+    --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
+    --panel-background-mica: var(--arrowpanel-background-mica);
+  }
+  #commonDialog[windowtype="prompt:confirmEx"] {
+    background: var(--acrylic-layer) !important;
+  }
+
   #infoIcon {
     -moz-context-properties: fill !important;
     fill: var(--uwp-global-front) !important;

@@ -14,7 +14,7 @@
   --tab-button-size: 16px;
   --tab-size: round(nearest, max(32px, 1.5em), 4px);
   --button-background-color-ghost-hover: light-dark(#f7f7f7, rgba(255, 255, 255, 0.1));
-  --lwt-button-background-color: #1c1c1c;
+  --arrowpanel-color: light-dark(#1c1c1c, #fff) !important;
 }
 
 /* general constants */
@@ -80,7 +80,7 @@
   height: var(--tab-button-size);
   border-radius: var(--general-border-radius-small);
   box-shadow: var(--tab-selected-shadow);
-  background-color: var(--lwt-button-background-color) !important;
+  background-color: var(--arrowpanel-color) !important;
   top: 0 !important;
   bottom: 0 !important;
   margin-block: auto !important;
