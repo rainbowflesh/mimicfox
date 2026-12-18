@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""
+acrylic_calc.py — 从 tint + 目标色反解 backdrop-filter 参数，输出可直接粘贴的 CSS。
+
+用法:
+    python acrylic_calc.py          # stdout: CSS
+    python acrylic_calc.py --diag   # stderr: 每色误差 + clip 诊断
+
+重新标定: 改 DARK_CFG / LIGHT_CFG 里的 targets。
+"""
+
+import sys
+import numpy as np
+from scipy.optimize import minimize_scalar
+
+# ---------- 颜色工具 ----------
+
+TESTS = {
+    "white": (255, 255, 255),
+    "black": (0, 0, 0),
+    "red": (255, 0, 0),
+    "green": (0, 255, 0),
+    "blue": (0, 0, 255),
+    "cyan": (0, 255, 255),
+    "yellow": (255, 255, 0),
+    "magenta": (255, 0, 255),
+}
+
+
+def clamp(x, lo=0, hi=255):
+    return np.clip(x, lo, hi)
+
+
+def color_mix(c1, c2, p1=0.5, p2=0.5):
+    """CSS Color 5 color-mix(in srgb, ...) 的线性混合模型。"""
+    (r1, g1, b1, a1), (r2, g2, b2, a2) = c1, c2
+    p1, p2 = p1 / (p1 + p2), p2 / (p1 + p2)
+    return (p1 * r1 + p2 * r2, p1 * g1 + p2 * g2, p1 * b1 + p2 * b2, p1 * a1 + p2 * a2)
+
+
+def apply_filter(c, b, c0, s):
+    """按 CSS 顺序 brightness → contrast → saturate 逐阶段 clamp。"""
+    x = np.array(c, float)
+    clips = {}
+    xb = x * b
+    x = clamp(xb)
+    clips["brightness"] = xb != x
+    xc = (x - 127.5) * c0 + 127.5
+    x = clamp(xc)
+    clips["contrast"] = xc != x
+    L = 0.213 * x[0] + 0.715 * x[1] + 0.072 * x[2]
+    xs = L + s * (x - L)
+    x = clamp(xs)
+    clips["saturate"] = xs != x
+    return x, clips
+
+
+def composite(fs, tint):
+    tr, tg, tb, ta = tint
+    return ta * np.array([tr, tg, tb]) + (1 - ta) * fs
+
+
+# ---------- 求解器 ----------
+
+
+def solve(mica, tint_extra, targets, mix_p=(0.5, 0.5), weights=None):
+    """
+    反解 b/c/s。
+    mica / tint_extra: (r, g, b, alpha)，rgb 0–255、alpha 0–1
+    mix_p:             color-mix 的权重 (p_mica, p_extra)
+    targets:           {name: int | (r,g,b)}
+    """
+    tint = color_mix(mica, tint_extra, *mix_p)
+    ta, tr = tint[3], tint[0]
+
+    # Phase 1: 用 white / black 端点解 c 与 b
+    Fw = (targets["white"] - ta * tr) / (1 - ta)
+    Fb = (targets["black"] - ta * tr) / (1 - ta)
+    c0 = 1 - Fb / 127.5
+
+    Fw_min = 127.5 * (1 - c0)
+    Fw_max = 127.5 * (1 + c0)  # b ≥ 1 时的常数上限
+    if Fw > Fw_max + 0.5:
+        raise ValueError(
+            f"不可行: white 需要 F(255)={Fw:.1f}，上限 {Fw_max:.1f}。"
+            f"请提高 tint alpha (当前 {ta:.3f}) 或调低 target white。"
+        )
+
+    b_linear = (Fw - 127.5 * (1 - c0)) / (255 * c0)
+    if b_linear <= 1.0 + 1e-9:
+        b, zone = b_linear, "linear"
+    else:
+        b, zone = 1.0, "clip"
+
+    # Phase 2: 一维优化 s
+    weights = weights or {}
+
+    def loss(s):
+        err = 0.0
+        for k, c in TESTS.items():
+            if k in ("white", "black") or k not in targets:
+                continue
+            pred = composite(apply_filter(c, b, c0, s)[0], tint)
+            tgt = np.atleast_1d(targets[k])
+            if tgt.size == 1:
+                tgt = np.full(3, tgt[0])
+            err += weights.get(k, 1) * float(np.sum((pred - tgt) ** 2))
+        return err
+
+    s = minimize_scalar(loss, bounds=(0.5, 10), method="bounded").x
+
+    # 诊断报告
+    report = {}
+    for k, c in TESTS.items():
+        if k not in targets:
+            continue
+        fs, clips = apply_filter(c, b, c0, s)
+        pred = composite(fs, tint)
+        tgt = np.atleast_1d(targets[k])
+        if tgt.size == 1:
+            tgt = np.full(3, tgt[0])
+        report[k] = {
+            "pred": tuple(np.round(pred, 1)),
+            "target": tuple(tgt.astype(float)),
+            "err": tuple(np.round(pred - tgt, 1)),
+            "clips": {
+                st: [int(v) for v in np.where(m)[0]]
+                for st, m in clips.items()
+                if m.any()
+            },
+        }
+
+    return dict(
+        b=b,
+        c=c0,
+        s=s,
+        zone=zone,
+        tint=tint,
+        tint_mix=(mica, tint_extra, mix_p),
+        Fw_range=(Fw_min, Fw_max),
+        Fw_req=Fw,
+        report=report,
+        loss=loss(s),
+    )
+
+
+# ---------- CSS 生成 ----------
+
+
+def css_color(rgb, alpha=1.0):
+    r, g, b = [int(round(v)) for v in rgb]
+    if alpha >= 0.999:
+        if (r, g, b) == (255, 255, 255):
+            return "white"
+        if (r, g, b) == (0, 0, 0):
+            return "black"
+        return f"#{r:02x}{g:02x}{b:02x}"
+    return f"rgba({r}, {g}, {b}, {round(alpha, 3)})"
+
+
+def css_color_mix(mica, extra, mix_p):
+    """
+    输出 color-mix(...)。第一个颜色保持 var(--arrowpanel-background-mica)，
+    第二个颜色按 alpha 自动格式化为 white / hex / rgba。
+    """
+    p1, p2 = mix_p
+    p1n, p2n = p1 / (p1 + p2), p2 / (p1 + p2)
+    p1pct = round(p1n * 100, 1)
+    p2pct = round(p2n * 100, 1)
+    p1pct = int(p1pct) if p1pct == int(p1pct) else p1pct
+    p2pct = int(p2pct) if p2pct == int(p2pct) else p2pct
+    r2, g2, b2, a2 = extra
+    return (
+        f"color-mix(in srgb, "
+        f"var(--arrowpanel-background-mica) {p1pct}%, "
+        f"{css_color((r2, g2, b2), a2)} {p2pct}%)"
+    )
+
+
+def render_css(dark, light, noise_size="10%", blur="16px"):
+    L = []
+    L.append("/* ===== AUTO-GENERATED by acrylic_calc.py ===== */")
+    L.append(":root {")
+    L.append("  /* basic stylish tint color */")
+    L.append(
+        "  --arrowpanel-background-mica: light-dark("
+        "rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));"
+    )
+    L.append("  --panel-background-mica: var(--arrowpanel-background-mica);")
+    L.append("")
+    L.append("  /* brightness / contrast / saturate (dark 默认值) */")
+    L.append(f"  --acrylic-b: {round(dark['b'], 4)};")
+    L.append(f"  --acrylic-c: {round(dark['c'], 4)};")
+    L.append(f"  --acrylic-s: {round(dark['s'], 3)};")
+    L.append("")
+    L.append(f"  --acrylic-blur: blur({blur})")
+    L.append("                  brightness(var(--acrylic-b))")
+    L.append("                  contrast(var(--acrylic-c))")
+    L.append("                  saturate(var(--acrylic-s));")
+    L.append("")
+    L.append(
+        f"  --acrylic-layer: var(--arrowpanel-background-mica) "
+        f"var(--acrylic-noise) repeat 0 0 / {noise_size};"
+    )
+    L.append("  --acrylic-tinted-layer: " + css_color_mix(*dark["tint_mix"]))
+    L.append(
+        f"                          var(--acrylic-noise) repeat 0 0 / {noise_size};"
+    )
+    L.append("}")
+    L.append("")
+    L.append("@media (prefers-color-scheme: light) {")
+    L.append("  :root {")
+    L.append(f"    --acrylic-b: {round(light['b'], 4)};")
+    L.append(f"    --acrylic-c: {round(light['c'], 4)};")
+    L.append(f"    --acrylic-s: {round(light['s'], 3)};")
+    L.append("")
+    L.append("    --acrylic-tinted-layer: " + css_color_mix(*light["tint_mix"]))
+    L.append(
+        f"                            var(--acrylic-noise) repeat 0 0 / {noise_size};"
+    )
+    L.append("  }")
+    L.append("}")
+    return "\n".join(L)
+
+
+def render_diag(sol, name, stream=sys.stderr):
+    print(f"\n=== {name} ===", file=stream)
+    print(f"  tint = {tuple(round(v, 3) for v in sol['tint'])}", file=stream)
+    print(
+        f"  b={sol['b']:.4f}  c={sol['c']:.4f}  "
+        f"s={sol['s']:.3f}  zone={sol['zone']}",
+        file=stream,
+    )
+    print(
+        f"  Fw_req={sol['Fw_req']:.1f}  "
+        f"Fw_range=({sol['Fw_range'][0]:.1f}, {sol['Fw_range'][1]:.1f})",
+        file=stream,
+    )
+    for k, r in sol["report"].items():
+        print(
+            f"  {k:8s} pred={r['pred']}  tgt={r['target']}  "
+            f"err={r['err']}  clips={r['clips']}",
+            file=stream,
+        )
+
+
+# ---------- 配置（改这里即可重新标定）----------
+
+DARK_CFG = dict(
+    mica=(14, 14, 14, 0.6),
+    tint_extra=(14, 14, 14, 0.6),
+    mix_p=(0.5, 0.5),
+    targets={
+        "white": 66,
+        "black": 30,
+        "red": (110, 11, 11),
+        "green": (8, 81, 8),
+        "blue": (24, 24, 110),
+        "cyan": (8, 76, 76),
+        "yellow": (69, 69, 8),
+        "magenta": (97, 8, 97),
+    },
+    weights={"red": 3, "magenta": 1, "green": 1, "cyan": 1, "blue": 1, "yellow": 1},
+)
+
+LIGHT_CFG = dict(
+    mica=(255, 255, 255, 0.7),
+    tint_extra=(255, 255, 255, 1.0),  # 关键：alpha=1 的纯白，不是 0.829
+    mix_p=(0.57, 0.43),
+    targets={
+        "white": 247,
+        "black": 219,
+        "red": (255, 216, 216),
+        "green": (207, 255, 207),
+        "blue": (218, 218, 255),
+        "yellow": (252, 252, 179),
+    },
+)
+
+
+def main():
+    diag = "--diag" in sys.argv
+    dark = solve(**DARK_CFG)
+    light = solve(**LIGHT_CFG)
+    print(render_css(dark, light))
+    if diag:
+        render_diag(dark, "dark")
+        render_diag(light, "light")
+
+
+if __name__ == "__main__":
+    main()
