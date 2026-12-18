@@ -151,7 +151,7 @@ tooltip {
     #tabbrowser-tabs:not([expanded])
   ) {
   #sidebar-container {
-    background: var(--acrylic-layer) !important;
+    /*! background: var(--acrylic-layer) !important; */
   }
 }
 
