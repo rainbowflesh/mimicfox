@@ -174,7 +174,7 @@ tooltip {
   background: var(--acrylic-tinted-layer) !important;
   backdrop-filter: var(--acrylic-blur) !important;
 }
-/* the dialogs invoked within chrome://browser/content/browser.xhtml 
+/* the dialogs invoked within chrome://browser/content/browser.xhtml
    should only append only backdrop-filter without background */
 :is(.dialogFrame) {
   backdrop-filter: var(--acrylic-blur) !important;
@@ -311,10 +311,6 @@ browser#sidebar,
     /* basic stylish tint color   */
     --arrowpanel-background-mica: light-dark(rgba(255, 255, 255, 0.7), rgba(14, 14, 14, 0.6));
     --panel-background-mica: var(--arrowpanel-background-mica);
-  }
-  
-  #commonDialog[windowtype="prompt:confirmEx"] {
-    background: var(--acrylic-layer) !important;
   }
 
   #infoIcon {
